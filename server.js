@@ -9,6 +9,9 @@ const io = new Server(server, { maxHttpBufferSize: 5e7 });
 
 app.use(express.static('public'));
 
+// Página web del local (carta, reservas, horario)
+app.use('/web', express.static('sitio-web'));
+
 // ESTA ES LA MAGIA PARA QUE CARGUE AUTOMÁTICAMENTE
 app.get('/', (req, res) => res.redirect('/pantalla.html'));
 
