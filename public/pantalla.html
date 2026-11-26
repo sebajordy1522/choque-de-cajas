@@ -1,299 +1,662 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>Choque de Cajas</title>
-    <script src="/socket.io/socket.io.js"></script>
-    <style>
-        :root { 
-            --box-color: #8B4513; 
-            --bg-color: #0a0a0c;
-            --text-color: #ffffff;
-            --main-font: 'Arial', sans-serif;
-            --title-size: 45px;
-        }
-        
-        body { 
-            background-color: var(--bg-color); color: var(--text-color); font-family: var(--main-font); 
-            margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; position: relative;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juegos del Local</title>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/comun.js"></script>
+<style>
+:root { --fondo:#0a0a0c; --acento:#f5b301; --cajas:#8B4513; --fuente:'Arial', sans-serif; --texto:#fff; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; }
+body { background: var(--fondo); color: var(--texto); font-family: var(--fuente); overflow:hidden; display:flex; flex-direction:column; user-select:none; }
+body::before { content:''; position:fixed; inset:0; background: radial-gradient(circle at center, rgba(255,255,255,.06) 0%, rgba(0,0,0,.65) 100%); pointer-events:none; z-index:0; }
+.burbujas { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.burbuja { position:absolute; bottom:-50px; background:rgba(255,255,255,.08); border-radius:50%; animation: subir linear infinite; }
+@keyframes subir { to { transform: translateY(-120vh); opacity:0; } }
 
-        body::before {
-            content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
-            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.6) 100%);
-            z-index: -2; pointer-events: none;
-        }
+/* ---------- Banner ---------- */
+#banner { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; gap:2vw; padding:1.2vh 2vw; min-height:10vh; background:rgba(0,0,0,.4); border-bottom:2px solid rgba(255,255,255,.08); }
+#logo { max-height:8vh; max-width:16vw; border-radius:8px; display:none; position:absolute; left:2vw; }
+#titulo { margin:0; font-size:5vh; font-weight:900; text-transform:uppercase; text-shadow:0 0 15px rgba(0,0,0,.8); letter-spacing:.05em; }
+#unete-mini { position:absolute; right:2vw; display:none; align-items:center; gap:1vw; background:rgba(255,255,255,.06); padding:.6vh 1vw; border-radius:12px; }
+#unete-mini img { height:8vh; background:#fff; border-radius:6px; padding:3px; }
+#unete-mini div { font-size:1.7vh; line-height:1.3; color:#ccc; }
+#unete-mini b { color: var(--acento); font-size:2.6vh; letter-spacing:.15em; }
 
-        .bubbles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
-        .bubble { position: absolute; bottom: -50px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; box-shadow: 0 0 10px rgba(255,255,255,0.1); animation: floatUp linear infinite; }
-        @keyframes floatUp { to { transform: translateY(-120vh); opacity: 0; } }
+main { flex:1; position:relative; z-index:1; min-height:0; }
+.vista { position:absolute; inset:0; display:none; padding:2vh 3vw; }
+.vista.activa { display:flex; }
 
-        /* EL PIN CENTRADO */
-        #pin-display-big { 
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-            background: rgba(15, 17, 21, 0.95); border: 2px solid #58a6ff; color: #58a6ff; 
-            padding: 30px 50px; font-size: 60px; font-weight: 900; border-radius: 20px; z-index: 2000; 
-            font-family: 'Courier New', monospace; box-shadow: 0 0 40px rgba(88, 166, 255, 0.4); 
-            text-align: center; transition: opacity 0.5s, transform 0.5s; letter-spacing: 5px;
-        }
-        .pin-oculto { opacity: 0 !important; transform: translate(-50%, -50%) scale(0.8) !important; pointer-events: none; }
-        
-        #pin-display-small {
-            position: absolute; bottom: 10px; right: 15px; color: rgba(255,255,255,0.15); font-family: 'Courier New', monospace; font-size: 14px; opacity: 0; transition: opacity 1s; z-index: 100; font-weight: bold;
-        }
+/* ---------- Cinta de mensajes ---------- */
+#cinta { position:relative; z-index:2; height:6vh; background:rgba(0,0,0,.55); border-top:2px solid var(--acento); overflow:hidden; display:none; align-items:center; }
+#cinta-track { white-space:nowrap; font-size:2.8vh; padding-left:100%; animation: cinta 40s linear infinite; }
+#cinta-track span { margin-right:4vw; } #cinta-track b { color: var(--acento); }
+@keyframes cinta { to { transform: translateX(-100%); } }
 
-        #btn-fullscreen { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; z-index: 100; font-size: 14px; font-weight: bold;}
-        #btn-fullscreen:hover { background: rgba(255,255,255,0.4); color: white; }
-        
-        #btn-audio { position: absolute; top: 15px; right: 180px; background: #da3633; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; z-index: 100; font-size: 14px; font-weight: bold; box-shadow: 0 0 10px rgba(218,54,51,0.5);}
-        #btn-audio:hover { background: #ff4d4d; }
+/* ---------- Controles de la TV ---------- */
+#botones-tv { position:fixed; bottom:7.5vh; left:1vw; z-index:3000; display:flex; gap:.5vw; opacity:.25; transition:.3s; }
+#botones-tv:hover { opacity:1; }
+#botones-tv button { background:rgba(255,255,255,.12); color:#fff; border:none; padding:.8vh 1vw; border-radius:6px; cursor:pointer; font-size:1.6vh; font-weight:bold; }
+#btn-sonido.apagado { background:#da3633; opacity:1; }
 
-        #banner { 
-            display: flex; align-items: center; justify-content: center; 
-            padding: 15px 20px; background: rgba(0, 0, 0, 0.4); position: relative; border-bottom: 2px solid rgba(255,255,255,0.1);
-            min-height: 80px; z-index: 50;
-        }
-        
-        #logo-img { position: absolute; left: 180px; max-height: 80px; display: none; border-radius: 8px; box-shadow: 0 0 15px rgba(255,255,255,0.1); }
-        
-        [contenteditable="true"] { outline: none; border-bottom: 1px dashed rgba(255,255,255,0.3); padding: 2px 6px; }
-        [contenteditable="true"]:focus { background: rgba(255,255,255,0.15); border-bottom: 1px solid white; }
-        
-        #titulo-juego { font-size: var(--title-size); margin: 0; text-transform: uppercase; text-shadow: 0 0 15px rgba(0,0,0,0.8); font-weight: 900; z-index: 10;}
-        
-        #mensaje-overlay { 
-            position: absolute; top: 85px; left: 50%; transform: translateX(-50%) scale(0);
-            font-size: 35px; font-weight: 900; text-transform: uppercase; text-shadow: 2px 2px 10px #000; 
-            opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 500; white-space: nowrap;
-        }
-        .mostrar-mensaje { opacity: 1 !important; transform: translateX(-50%) scale(1.1) !important; }
+/* ---------- Pantalla de conexión del animador ---------- */
+#setup { position:fixed; inset:0; z-index:2000; background:rgba(5,6,10,.96); display:none; align-items:center; justify-content:center; gap:5vw; padding:5vh; }
+#setup.visible { display:flex; }
+#setup img { width:30vh; height:30vh; background:#fff; padding:1vh; border-radius:16px; }
+#setup h2 { font-size:4vh; margin:0 0 2vh; color:var(--acento); }
+#setup p { font-size:2.4vh; color:#aab; margin:.8vh 0; }
+.codigo-grande { font-family:'Courier New', monospace; font-size:7vh; font-weight:900; letter-spacing:.2em; color:#fff; background:rgba(255,255,255,.06); padding:1vh 2vw; border-radius:12px; display:inline-block; margin:.5vh 0 2vh; }
 
-        #area-juego { 
-            display: grid; grid-template-columns: 1fr 280px; gap: 20px; 
-            flex: 1; padding: 25px 30px 25px 30px; align-items: center; box-sizing: border-box; 
-        }
+/* ---------- Bienvenida ---------- */
+#v-inicio { flex-direction:column; align-items:center; justify-content:center; gap:3vh; text-align:center; }
+#v-inicio h2 { font-size:8vh; margin:0; color:var(--acento); text-shadow:0 0 30px rgba(0,0,0,.6); }
+.qr-bloque { display:flex; align-items:center; gap:3vw; background:rgba(255,255,255,.05); padding:3vh 3vw; border-radius:24px; border:1px solid rgba(255,255,255,.1); }
+.qr-bloque img { width:28vh; height:28vh; background:#fff; padding:1vh; border-radius:14px; }
+.qr-bloque .txt { text-align:left; font-size:3.2vh; line-height:1.5; }
+.qr-bloque .sala { font-family:'Courier New', monospace; font-size:6vh; font-weight:900; letter-spacing:.2em; color:var(--acento); }
+.chips { display:flex; flex-wrap:wrap; justify-content:center; gap:1vh; max-width:80vw; }
+.chip { background:rgba(255,255,255,.1); padding:.8vh 1.5vw; border-radius:99px; font-size:2.4vh; animation: pop .4s; }
+@keyframes pop { from { transform:scale(.3); opacity:0; } to { transform:scale(1); opacity:1; } }
 
-        .grid-cajas { display: flex; flex-direction: column; gap: 25px; justify-content: center; }
-        .fila { display: flex; gap: 15px; align-items: center; }
-        .etiqueta-fila { font-size: 24px; font-weight: bold; width: 170px; text-align: right; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        
-        .caja { 
-            width: 100px; height: 100px; background-color: var(--box-color); border: 4px solid rgba(0,0,0,0.5); 
-            display: flex; justify-content: center; align-items: center; font-size: 55px; font-weight: 900; 
-            color: #FFD700; text-shadow: 3px 3px 0px #000; box-shadow: inset 0 0 20px rgba(0,0,0,0.7), 3px 3px 10px rgba(0,0,0,0.5); 
-            transition: 0.3s; border-radius: 10px;
-        }
-        .caja.inactiva { opacity: 0.35; filter: grayscale(1) brightness(0.4); box-shadow: none; }
-        
-        .caja.caja-correcta { background: #238636 !important; border-color: #2ea043 !important; color: #ffffff !important; box-shadow: 0 0 20px rgba(46, 160, 67, 0.8) !important; animation: bounceCheck 0.5s ease; }
-        .caja.caja-mala { background: #da3633 !important; border-color: #a02020 !important; color: #ffffff !important; box-shadow: 0 0 25px rgba(218, 54, 51, 0.9) !important; }
+/* ---------- CHOQUE DE CAJAS ---------- */
+#v-choque { align-items:center; justify-content:center; gap:3vw; }
+#choque-tablero { position:relative; display:grid; grid-template-columns: 22vh auto repeat(5, 13vh); grid-template-rows: 6vh 13vh 13vh; gap:3vh 1.5vh; align-items:center; }
+#choque-jugador { grid-column: 1 / -1; text-align:center; font-size:3.6vh; font-weight:900; color:var(--acento); text-transform:uppercase; }
+.etq { font-size:3vh; font-weight:900; text-transform:uppercase; text-align:right; padding-right:1vw; max-width:18vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.caja { width:13vh; height:13vh; background:var(--cajas); border:.5vh solid rgba(0,0,0,.5); border-radius:1.4vh; display:flex; align-items:center; justify-content:center; font-size:7vh; font-weight:900; color:#FFD700; text-shadow:3px 3px 0 #000; box-shadow: inset 0 0 2vh rgba(0,0,0,.7), 3px 3px 10px rgba(0,0,0,.5); transition: opacity .3s, filter .3s, transform .3s; position:relative; }
+.caja::after { content:''; position:absolute; inset:12%; border:2px dashed rgba(0,0,0,.25); border-radius:.8vh; pointer-events:none; }
+.caja.inactiva { opacity:.3; filter:grayscale(1) brightness(.45); box-shadow:none; }
+.caja.objetivo { animation: latido 1s ease-in-out infinite; }
+@keyframes latido { 50% { transform:scale(1.05); box-shadow: 0 0 3vh var(--acento); } }
+.caja.correcta { background:#238636; border-color:#2ea043; color:#fff; box-shadow:0 0 3vh rgba(46,160,67,.8); animation: rebote .5s ease; }
+.caja.mala { background:#da3633; border-color:#a02020; color:#fff; box-shadow:0 0 4vh rgba(218,54,51,.9); }
+.caja.explota { animation: explotar .6s forwards; }
+@keyframes rebote { 0%{transform:scale(.8)} 50%{transform:scale(1.18)} 100%{transform:scale(1)} }
+@keyframes explotar { 0%{transform:scale(1)} 15%{transform:scale(1.35) rotate(8deg)} 35%{transform:scale(1.15) rotate(-8deg)} 55%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0)} }
 
-        @keyframes bounceCheck { 0% { transform: scale(0.8); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
-        .anim-explotar { animation: shakeBoom 0.5s forwards; }
-        @keyframes shakeBoom { 0% { transform: translate(1px, 1px) rotate(0deg) scale(1); } 20% { transform: translate(-3px, 0px) rotate(5deg) scale(1.15); } 40% { transform: translate(3px, 2px) rotate(-5deg) scale(1.2); } 60% { transform: translate(-3px, 2px) rotate(5deg) scale(1.15); } 80% { transform: translate(3px, -2px) rotate(-5deg) scale(1.05); } 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
+/* El arma: pistola de caricatura que apunta y dispara a la caja elegida */
+#arma { grid-column:1; grid-row: 2 / 4; position:relative; width:22vh; height:14vh; justify-self:center; transform-origin: 32% 62%; transition: transform .16s ease-out; z-index:5; }
+#arma .cuerpo { width:100%; height:100%; animation: flotar 2.4s ease-in-out infinite; }
+#arma.retroceso .cuerpo { animation: retroceso .35s ease-out; }
+@keyframes flotar { 50% { transform: translateY(-.6vh); } }
+@keyframes retroceso { 0%{transform:translateX(0) rotate(0)} 20%{transform:translateX(-22%) rotate(-16deg)} 100%{transform:translateX(0) rotate(0)} }
+#boca { position:absolute; left:99%; top:25%; width:2px; height:2px; }
+#arma.apuntando .cuerpo { animation:none; }
 
-        #piramide-premios { display: flex; flex-direction: column-reverse; justify-content: center; gap: 8px; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-        .premio-item { padding: 10px 14px; background: rgba(255,255,255,0.05); border-radius: 6px; font-size: 15px; text-align: center; border: 1px solid transparent; transition: 0.3s; color: var(--text-color); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.7; }
-        .premio-actual { background: linear-gradient(90deg, #d4af37, #ffdf00); color: #000; font-weight: 900; opacity: 1; border: 1px solid #fff; box-shadow: 0 0 15px rgba(255, 223, 0, 0.7); transform: scale(1.03); }
-        
-        @keyframes arcadeBlink { 0% { color: #ff0000; } 25% { color: #00ff00; } 50% { color: #00ffff; } 75% { color: #ffff00; } 100% { color: #ff00ff; } }
-        .arcade-win { animation: arcadeBlink 0.3s infinite; }
-    </style>
+#mira { position:absolute; width:15vh; height:15vh; margin:-7.5vh 0 0 -7.5vh; border:.55vh solid #ff3b3b; border-radius:50%; pointer-events:none; z-index:6; opacity:0; transition: left .14s ease-out, top .14s ease-out, opacity .2s, transform .2s; box-shadow: 0 0 2vh rgba(255,59,59,.7), inset 0 0 2vh rgba(255,59,59,.4); }
+#mira::before, #mira::after { content:''; position:absolute; background:#ff3b3b; }
+#mira::before { left:50%; top:-25%; width:.5vh; height:150%; margin-left:-.25vh; }
+#mira::after { top:50%; left:-25%; height:.5vh; width:150%; margin-top:-.25vh; }
+#mira.visible { opacity:1; }
+#mira.fija { transform: scale(.75); border-color:#fff; }
+
+#trazo { position:absolute; height:.7vh; background: linear-gradient(90deg, rgba(255,240,150,0), #fff6b0 40%, #ffd700); border-radius:1vh; transform-origin: 0 50%; pointer-events:none; z-index:7; opacity:0; box-shadow:0 0 1.5vh #ffd700; }
+#trazo.disparo { animation: trazo .28s ease-out forwards; }
+@keyframes trazo { 0%{opacity:1; transform: var(--rot) scaleX(0)} 60%{opacity:1; transform: var(--rot) scaleX(1)} 100%{opacity:0; transform: var(--rot) scaleX(1)} }
+#fogonazo { position:absolute; width:9vh; height:9vh; margin:-4.5vh 0 0 -4.5vh; border-radius:50%; background: radial-gradient(circle, #fff 0%, #ffe066 30%, #ff922b 55%, rgba(255,80,0,0) 72%); pointer-events:none; z-index:8; opacity:0; }
+#fogonazo.disparo { animation: fogonazo .25s ease-out; }
+@keyframes fogonazo { 0%{opacity:1; transform:scale(.3)} 40%{opacity:1; transform:scale(1.3)} 100%{opacity:0; transform:scale(1.6)} }
+.chispa { position:absolute; width:1.2vh; height:1.2vh; border-radius:50%; pointer-events:none; z-index:9; animation: chispa .8s ease-out forwards; }
+@keyframes chispa { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity:0; } }
+.sacudir { animation: sacudir .4s; }
+@keyframes sacudir { 20%{transform:translate(-1vh,.5vh)} 40%{transform:translate(1vh,-.5vh)} 60%{transform:translate(-.6vh,.3vh)} 80%{transform:translate(.4vh,0)} }
+#flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:1500; }
+#flash.boom { animation: flash .5s; }
+@keyframes flash { 0%{opacity:.7; background:#ff5a3c} 100%{opacity:0} }
+
+#piramide { display:flex; flex-direction:column-reverse; gap:1vh; background:rgba(0,0,0,.4); padding:2vh 1.5vw; border-radius:14px; border:1px solid rgba(255,255,255,.1); min-width:20vw; }
+.premio { padding:1.3vh 1.2vw; background:rgba(255,255,255,.05); border-radius:8px; font-size:2.3vh; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.65; transition:.3s; }
+.premio.superado { opacity:1; color:#51cf66; }
+.premio.actual { background: linear-gradient(90deg, #d4af37, #ffdf00); color:#000; opacity:1; transform:scale(1.05); box-shadow:0 0 2vh rgba(255,223,0,.7); }
+#choque-msg { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(0); z-index:20; text-align:center; font-weight:900; text-transform:uppercase; background:rgba(0,0,0,.85); padding:3vh 4vw; border-radius:24px; border:3px solid var(--acento); transition: transform .35s cubic-bezier(.2,1.6,.4,1); }
+#choque-msg.visible { transform:translate(-50%,-50%) scale(1); }
+#choque-msg .grande { font-size:9vh; } #choque-msg .chico { font-size:4vh; margin-top:1vh; }
+#choque-aviso { position:absolute; top:1vh; left:50%; transform:translateX(-50%) scale(0); font-size:5vh; font-weight:900; text-transform:uppercase; text-shadow:2px 2px 10px #000; transition:.3s; z-index:20; white-space:nowrap; }
+#choque-aviso.visible { transform:translateX(-50%) scale(1.1); }
+.arcoiris { animation: arcoiris .3s infinite; }
+@keyframes arcoiris { 0%{color:#ff0000} 25%{color:#00ff00} 50%{color:#00ffff} 75%{color:#ffff00} 100%{color:#ff00ff} }
+
+/* ---------- TRIVIA ---------- */
+#v-trivia { flex-direction:column; gap:2vh; }
+.trivia-cab { display:flex; justify-content:space-between; align-items:center; font-size:3vh; font-weight:bold; color:#aab; }
+#trivia-reloj { font-size:6vh; font-weight:900; color:#fff; background:rgba(255,255,255,.08); width:11vh; height:11vh; border-radius:50%; display:flex; align-items:center; justify-content:center; border:.6vh solid var(--acento); }
+#trivia-reloj.urgente { border-color:#ff3b3b; color:#ff3b3b; animation: latido .5s infinite; }
+#trivia-pregunta { font-size:5.5vh; font-weight:900; text-align:center; padding:2vh 3vw; background:rgba(255,255,255,.06); border-radius:20px; min-height:16vh; display:flex; align-items:center; justify-content:center; }
+.opciones { display:grid; grid-template-columns:1fr 1fr; gap:2vh; flex:1; }
+.op { border-radius:16px; display:flex; align-items:center; gap:2vw; padding:2vh 2vw; font-size:4.2vh; font-weight:900; position:relative; overflow:hidden; transition: opacity .3s, transform .3s; }
+.op .forma { font-size:5vh; }
+.op .barra { position:absolute; left:0; bottom:0; height:1.2vh; background:rgba(255,255,255,.7); transition: width .6s; }
+.op .cuenta { margin-left:auto; font-size:4vh; }
+.op0 { background:#e03131; } .op1 { background:#1971c2; } .op2 { background:#e8a400; } .op3 { background:#2f9e44; }
+.op.apagada { opacity:.25; transform:scale(.97); }
+.op.correcta { box-shadow:0 0 0 .8vh #fff, 0 0 4vh rgba(255,255,255,.6); transform:scale(1.02); }
+.trivia-espera { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vh; text-align:center; }
+.trivia-espera h2 { font-size:9vh; margin:0; color:var(--acento); }
+.ranking { display:flex; flex-direction:column; gap:1.2vh; width:min(70vw, 900px); margin:0 auto; }
+.rk { display:flex; align-items:center; gap:2vw; background:rgba(255,255,255,.07); border-radius:12px; padding:1.4vh 2vw; font-size:3.4vh; font-weight:bold; animation: pop .4s backwards; }
+.rk .pos { width:5vh; color:var(--acento); font-weight:900; } .rk .pts { margin-left:auto; } .rk .mas { color:#51cf66; font-size:2.6vh; margin-left:1vw; }
+.podio { display:flex; align-items:flex-end; justify-content:center; gap:2vw; margin-top:2vh; }
+.podio div { width:20vw; text-align:center; border-radius:16px 16px 0 0; padding:1.5vh 1vw; font-size:3vh; font-weight:900; background:rgba(255,255,255,.1); }
+.podio .p1 { height:32vh; background: linear-gradient(#ffd43b, #e8a400); color:#000; } .podio .p2 { height:26vh; background: linear-gradient(#dee2e6, #adb5bd); color:#000; } .podio .p3 { height:22vh; background: linear-gradient(#e8a26b, #b0652d); color:#000; }
+.podio .med { font-size:6vh; display:block; }
+
+/* ---------- MEMORICE ---------- */
+#v-memorice { flex-direction:column; align-items:center; gap:2vh; }
+.memo-cab { display:flex; gap:2vw; align-items:center; font-size:3vh; font-weight:bold; }
+.memo-cab .dato { background:rgba(255,255,255,.08); padding:1vh 2vw; border-radius:12px; }
+.memo-cab .dato.turno { background: var(--acento); color:#000; }
+#memo-tablero { display:grid; gap:1.6vh; flex:1; align-content:center; justify-content:center; }
+.carta { perspective: 800px; cursor:pointer; }
+.carta .in { position:relative; width:100%; height:100%; transition: transform .45s; transform-style: preserve-3d; }
+.carta.vuelta .in { transform: rotateY(180deg); }
+.carta .cara { position:absolute; inset:0; border-radius:1.6vh; backface-visibility:hidden; display:flex; align-items:center; justify-content:center; }
+.carta .reverso { background: linear-gradient(135deg, var(--acento), color-mix(in srgb, var(--acento) 50%, #000)); border:.4vh solid rgba(255,255,255,.25); font-size:6vh; font-weight:900; color:rgba(0,0,0,.35); }
+.carta .reverso img { max-width:70%; max-height:70%; opacity:.85; }
+.carta .frente { background:#fff; color:#111; transform: rotateY(180deg); font-weight:900; }
+.carta.encontrada .frente { background:#d3f9d8; box-shadow:0 0 2vh #51cf66; }
+.memo-ganador { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.7); z-index:20; flex-direction:column; gap:2vh; text-align:center; }
+.memo-ganador.visible { display:flex; }
+.memo-ganador h2 { font-size:10vh; margin:0; color:var(--acento); }
+.memo-ganador p { font-size:4vh; margin:0; }
+
+/* ---------- MURO ---------- */
+#v-muro { flex-direction:column; gap:2vh; }
+.muro-cab { display:flex; align-items:center; justify-content:center; gap:3vw; }
+.muro-cab h2 { font-size:6vh; margin:0; color:var(--acento); }
+.muro-cab img { height:14vh; background:#fff; padding:.6vh; border-radius:10px; }
+.muro-cab .txt { font-size:2.6vh; color:#ccc; }
+#muro-lista { flex:1; display:grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: min-content; gap:2vh; overflow:hidden; align-content:start; }
+.nota { border-radius:16px; padding:2vh 1.5vw; color:#111; font-size:3vh; font-weight:bold; box-shadow: 0 1vh 2vh rgba(0,0,0,.4); animation: entrarNota .6s cubic-bezier(.2,1.5,.4,1) backwards; word-wrap: break-word; }
+.nota .quien { font-size:2.1vh; opacity:.7; margin-bottom:.6vh; }
+.nota.especial { background: var(--acento) !important; }
+@keyframes entrarNota { from { transform: scale(.2) rotate(-12deg); opacity:0; } }
+.muro-vacio { grid-column: 1 / -1; text-align:center; font-size:4vh; color:#889; margin-top:10vh; }
+</style>
 </head>
 <body>
-    <div class="bubbles" id="burbujas-fondo"></div>
-    
-    <div id="pin-display-big">
-        <div style="font-size: 18px; color: #8b949e; font-family: 'Arial', sans-serif; margin-bottom: 10px; letter-spacing: 1px;">ESPERANDO CONTROL CELULAR</div>
-        PIN: <span id="pin-numero"></span>
-    </div>
+<div class="burbujas" id="burbujas"></div>
+<div id="flash"></div>
 
-    <div id="pin-display-small"></div>
+<header id="banner">
+    <img id="logo" alt="">
+    <h1 id="titulo">NOCHE DE JUEGOS</h1>
+    <div id="unete-mini"><img id="qr-mini" alt="QR"><div>Escanea y juega<br><b id="sala-mini"></b></div></div>
+</header>
 
-    <button id="btn-audio" onclick="desbloquearSonido()">🔇 Desbloquear Sonido</button>
-    <button id="btn-fullscreen" onclick="toggleFullscreen()">🔲 Pantalla Completa</button>
-    
-    <div id="banner">
-        <img id="logo-img" src="" alt="Logo">
-        <h1 id="titulo-juego" contenteditable="true">CHOQUE DE CAJAS 💥</h1>
-    </div>
-    
-    <div id="mensaje-overlay"></div>
-
-    <div id="area-juego">
-        <div class="grid-cajas">
-            <div class="fila" id="fila-cliente"><div class="etiqueta-fila" id="label-cliente" contenteditable="true">CLIENTE</div></div>
-            <div class="fila" id="fila-casa"><div class="etiqueta-fila" id="label-casa" contenteditable="true">LA CASA</div></div>
+<main id="escenario">
+    <section class="vista" id="v-inicio">
+        <h2>¡BIENVENIDOS!</h2>
+        <div class="qr-bloque">
+            <img id="qr-inicio" alt="QR">
+            <div class="txt">📱 Escanea con tu celular<br>para jugar y escribir en el muro<br>o entra con el código<br><span class="sala" id="sala-inicio"></span></div>
         </div>
-        <div id="piramide-premios"></div>
+        <div class="chips" id="inicio-jugadores"></div>
+    </section>
+
+    <section class="vista" id="v-choque">
+        <div id="choque-aviso"></div>
+        <div id="choque-tablero">
+            <div id="choque-jugador"></div>
+            <div id="arma">
+                <svg class="cuerpo" viewBox="0 0 220 140" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b7280"/><stop offset=".5" stop-color="#374151"/><stop offset="1" stop-color="#1f2937"/></linearGradient>
+                        <linearGradient id="madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5a2b"/><stop offset="1" stop-color="#4a2c12"/></linearGradient>
+                    </defs>
+                    <path d="M62 62 L112 62 L104 132 Q102 138 94 138 L58 138 Q50 138 52 130 Z" fill="url(#madera)" stroke="#1a1a1a" stroke-width="3"/>
+                    <path d="M66 80 L98 80 M64 92 L96 92 M62 104 L94 104 M60 116 L92 116" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+                    <path d="M112 64 Q114 96 142 94 L146 66" fill="none" stroke="#1a1a1a" stroke-width="5"/>
+                    <path d="M124 66 Q126 80 132 84" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="48" y="52" width="140" height="16" rx="4" fill="#1f2937" stroke="#111" stroke-width="3"/>
+                    <rect x="30" y="18" width="182" height="38" rx="7" fill="url(#metal)" stroke="#111" stroke-width="3"/>
+                    <rect x="34" y="40" width="174" height="6" fill="var(--acento)" opacity=".9"/>
+                    <path d="M44 24 L44 38 M52 24 L52 38 M60 24 L60 38 M68 24 L68 38" stroke="#111" stroke-width="3"/>
+                    <rect x="200" y="12" width="9" height="9" rx="2" fill="#111"/>
+                    <rect x="34" y="12" width="12" height="9" rx="2" fill="#111"/>
+                    <rect x="206" y="26" width="10" height="20" rx="3" fill="#0b0d10"/>
+                    <circle cx="40" cy="60" r="5" fill="#9ca3af" stroke="#111" stroke-width="2"/>
+                </svg>
+                <div id="boca"></div>
+            </div>
+            <div class="etq" id="etq-arriba" style="grid-column:2; grid-row:2"></div>
+            <div class="etq" id="etq-abajo" style="grid-column:2; grid-row:3"></div>
+            <div id="mira"></div>
+            <div id="trazo"></div>
+            <div id="fogonazo"></div>
+        </div>
+        <div id="piramide"></div>
+        <div id="choque-msg"></div>
+    </section>
+
+    <section class="vista" id="v-trivia"></section>
+
+    <section class="vista" id="v-memorice">
+        <div class="memo-cab" id="memo-cab"></div>
+        <div id="memo-tablero"></div>
+        <div class="memo-ganador" id="memo-ganador"></div>
+    </section>
+
+    <section class="vista" id="v-muro">
+        <div class="muro-cab">
+            <h2>💬 EL MURO</h2>
+            <img id="qr-muro" alt="QR">
+            <div class="txt">Escanea y escribe tu mensaje<br>Sala <b id="sala-muro" style="color:var(--acento)"></b></div>
+        </div>
+        <div id="muro-lista"></div>
+    </section>
+</main>
+
+<footer id="cinta"><div id="cinta-track"></div></footer>
+
+<div id="setup">
+    <img id="qr-admin" alt="QR del animador">
+    <div>
+        <h2>🎤 Conecta el control del animador</h2>
+        <p>1. Escanea el código con tu celular o abre:</p>
+        <p id="url-admin" style="color:#fff; font-size:2.6vh"></p>
+        <p>2. Código de sala</p>
+        <div class="codigo-grande" id="setup-sala"></div>
+        <p>3. Código del animador (no lo compartas)</p>
+        <div class="codigo-grande" id="setup-codigo"></div>
+        <p style="font-size:1.8vh">Este aviso se oculta cuando el animador se conecta.</p>
     </div>
-    
-    <audio id="audio-win" src="win.mp3"></audio>
-    <audio id="audio-lose" src="buzz.mp3"></audio>
-    <audio id="audio-check" src="check.mp3"></audio>
-    <audio id="audio-suspense" src="suspense.mp3" loop></audio>
+</div>
 
-    <script>
-        const socket = io();
-        let faseActual = 1; 
-        let juegoTerminado = false;
-        
-        const roomPin = Math.floor(1000 + Math.random() * 9000).toString();
-        socket.emit('joinRoom', roomPin); 
-        document.getElementById('pin-numero').innerText = roomPin;
-        document.getElementById('pin-display-small').innerText = "PIN: " + roomPin; 
+<div id="botones-tv">
+    <button id="btn-sonido" class="apagado" onclick="activarSonido()">🔇 Activar sonido</button>
+    <button onclick="pantallaCompleta()">⛶ Pantalla completa</button>
+</div>
 
-        let configJuego = { premios: ["Shot Tequila", "Piscola", "Tabla Mixta", "2x1 Tragos", "GRAN PREMIO VIP"], modoManual: false, mapaBombas: {} };
-        let patronAleatorio = [];
+<audio id="audio-win" src="win.mp3" preload="auto"></audio>
+<audio id="audio-lose" src="buzz.mp3" preload="auto"></audio>
+<audio id="audio-check" src="check.mp3" preload="auto"></audio>
+<audio id="audio-suspense" src="suspense.mp3" preload="auto" loop></audio>
 
-        function desbloquearSonido() {
-            const audios = ['audio-win', 'audio-lose', 'audio-check', 'audio-suspense'];
-            audios.forEach(id => {
-                let a = document.getElementById(id);
-                a.volume = 0; 
-                let promise = a.play();
-                if (promise !== undefined) {
-                    promise.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(error => console.log("Bloqueo:", error));
-                }
+<script>
+const socket = io();
+let E = null;            // último estado recibido
+let base = location.origin;
+let juegoMostrado = null;
+
+// ---------- Conexión ----------
+function entrar() {
+    const guardada = leerLocal('pantallaSesion') || {};
+    socket.emit('pantalla:entrar', guardada, (r) => {
+        guardarLocal('pantallaSesion', r);
+        prepararQRs(r.sala);
+    });
+}
+socket.on('connect', entrar);
+socket.on('estado', (e) => { E = e; render(); });
+
+async function prepararQRs(sala) {
+    base = await urlBase();
+    const jugar = `${base}/jugar.html?sala=${sala}`;
+    const admin = `${base}/admin.html?sala=${sala}`;
+    ['qr-mini', 'qr-inicio', 'qr-muro'].forEach(id => $(id).src = urlQR(jugar));
+    $('qr-admin').src = urlQR(admin);
+    $('url-admin').textContent = `${base}/admin.html`;
+    ['sala-mini', 'sala-inicio', 'sala-muro', 'setup-sala'].forEach(id => $(id).textContent = sala);
+}
+
+// ---------- Sonido y pantalla completa ----------
+const audios = ['audio-win', 'audio-lose', 'audio-check', 'audio-suspense'].map($);
+function activarSonido() {
+    Sonido.desbloquear();
+    audios.forEach(a => { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); });
+    const b = $('btn-sonido'); b.textContent = '🔊 Sonido OK'; b.classList.remove('apagado');
+    setTimeout(() => { if (juegoMostrado === 'choque') actualizarSuspenso(); }, 300);
+}
+document.addEventListener('click', () => { if (!Sonido.activo) activarSonido(); }, { once: true });
+function reproducir(id) { const a = $(id); try { a.currentTime = 0; a.play().catch(() => { }); } catch (e) { } }
+function pantallaCompleta() {
+    const d = document, el = d.documentElement;
+    if (!d.fullscreenElement && !d.webkitFullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+}
+
+for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div'); b.className = 'burbuja';
+    const t = Math.random() * 12 + 6 + 'px';
+    Object.assign(b.style, { left: Math.random() * 100 + 'vw', width: t, height: t, animationDuration: Math.random() * 6 + 5 + 's', animationDelay: -Math.random() * 8 + 's' });
+    $('burbujas').appendChild(b);
+}
+
+// ---------- Render general ----------
+function render() {
+    aplicarMarca(E.marca);
+    $('titulo').textContent = E.marca.titulo;
+    if (E.marca.logo) { $('logo').src = E.marca.logo; $('logo').style.display = 'block'; } else $('logo').style.display = 'none';
+    $('setup').classList.toggle('visible', !!E.adminCode);
+    if (E.adminCode) $('setup-codigo').textContent = E.adminCode;
+
+    if (juegoMostrado !== E.juego) {
+        document.querySelectorAll('.vista').forEach(v => v.classList.toggle('activa', v.id === 'v-' + E.juego));
+        juegoMostrado = E.juego;
+    }
+    $('unete-mini').style.display = (E.juego === 'inicio' || E.juego === 'muro') ? 'none' : 'flex';
+    renderCinta();
+    actualizarSuspenso();
+    ({ inicio: renderInicio, choque: renderChoque, trivia: renderTrivia, memorice: renderMemorice, muro: renderMuro })[E.juego]();
+}
+
+let cintaClave = '';
+function renderCinta() {
+    const mostrar = E.cinta && E.juego !== 'muro' && E.muroCinta.length > 0;
+    $('cinta').style.display = mostrar ? 'flex' : 'none';
+    const clave = E.muroCinta.map(m => m.id).join(',');
+    if (!mostrar || clave === cintaClave) return;
+    cintaClave = clave;
+    const t = $('cinta-track');
+    t.innerHTML = E.muroCinta.map(m => `<span><b>${esc(m.nombre)}:</b> ${esc(m.texto)}</span>`).join('✦ ');
+    t.style.animationDuration = Math.max(20, t.textContent.length * 0.18) + 's';
+}
+
+function renderInicio() {
+    $('inicio-jugadores').innerHTML = E.ultimosJugadores.map(n => `<span class="chip">🙋 ${esc(n)}</span>`).join('');
+}
+
+// ---------- CHOQUE DE CAJAS ----------
+let animando = null;        // { n, revelado }
+let ultimoDisparoVisto = 0;
+const FILAS = ['arriba', 'abajo'];
+
+(function crearCajas() {
+    const t = $('choque-tablero');
+    FILAS.forEach((f, fi) => {
+        for (let i = 1; i <= 5; i++) {
+            const c = document.createElement('div');
+            c.className = 'caja'; c.id = `caja-${f}-${i}`; c.textContent = '?';
+            c.style.gridColumn = 2 + i; c.style.gridRow = 2 + fi;
+            t.appendChild(c);
+        }
+    });
+})();
+
+function actualizarSuspenso() {
+    const a = $('audio-suspense');
+    const debeSonar = E && E.juego === 'choque' && E.choque.estado === 'jugando' && E.choque.fase > 1;
+    if (debeSonar && a.paused) a.play().catch(() => { });
+    if (!debeSonar && !a.paused) a.pause();
+}
+
+function renderChoque() {
+    const c = E.choque;
+    $('choque-jugador').textContent = c.jugador ? `🎯 ${c.jugador}` : '';
+    $('etq-arriba').textContent = c.etiquetas.arriba;
+    $('etq-abajo').textContent = c.etiquetas.abajo;
+
+    // Nuevo disparo → animación (solo si es reciente; si la TV se recargó, no se repite).
+    // Se detecta antes de dibujar las cajas para no revelar el resultado antes del impacto.
+    let disparoNuevo = null;
+    if (c.disparo && c.disparo.n !== ultimoDisparoVisto) {
+        ultimoDisparoVisto = c.disparo.n;
+        if (c.estado === 'disparando' && Date.now() - c.disparo.t < 1500) {
+            disparoNuevo = c.disparo;
+            animando = { n: c.disparo.n, revelado: false };
+        }
+    }
+
+    FILAS.forEach(f => {
+        for (let i = 1; i <= 5; i++) {
+            const el = $(`caja-${f}-${i}`);
+            let r = c.cajas[f][i - 1];
+            if (animando && !animando.revelado && c.disparo && c.disparo.fila === f && c.disparo.fase === i) r = null;
+            const activa = i === c.fase && (c.estado === 'jugando' || c.estado === 'disparando');
+            el.className = 'caja' + (r === 'ok' ? ' correcta' : r === 'boom' ? ' mala' : '') + (!r && !activa ? ' inactiva' : '') + (!r && activa && c.estado === 'jugando' ? ' objetivo' : '');
+            el.textContent = r === 'ok' ? '✔' : r === 'boom' ? '💥' : '?';
+        }
+    });
+
+    $('piramide').innerHTML = c.premios.map((p, i) => {
+        const nivel = i + 1;
+        const superado = nivel < c.fase || (c.estado === 'gano');
+        const actual = nivel === c.fase && ['jugando', 'disparando'].includes(c.estado);
+        return `<div class="premio ${actual ? 'actual' : superado ? 'superado' : ''}">${superado ? '✔' : nivel + '°'} ${esc(p)}</div>`;
+    }).join('');
+
+    const msg = $('choque-msg');
+    if (!animando && ['perdio', 'gano', 'planto'].includes(c.estado)) {
+        const html = {
+            perdio: `<div class="grande" style="color:#ff3b3b">💥 ¡BOOM!</div><div class="chico">${c.jugador ? esc(c.jugador) + ', ' : ''}mejor suerte la próxima</div>`,
+            gano: `<div class="grande arcoiris">¡GANASTE!</div><div class="chico">🏆 ${esc(c.premioGanado)}</div>`,
+            planto: `<div class="grande" style="color:var(--acento)">¡SE PLANTÓ!</div><div class="chico">Se lleva: 🎁 ${esc(c.premioGanado)}</div>`,
+        }[c.estado];
+        if (msg.dataset.clave !== c.estado + c.disparo?.n + c.premioGanado) {
+            msg.dataset.clave = c.estado + c.disparo?.n + c.premioGanado;
+            msg.innerHTML = html;
+            if (c.estado !== 'perdio') { reproducir('audio-win'); lanzarConfeti(); }
+        }
+        msg.classList.add('visible');
+    } else if (!animando) {
+        msg.classList.remove('visible'); msg.dataset.clave = '';
+    }
+    if (disparoNuevo) animarDisparo(disparoNuevo);
+}
+
+// Centro de un elemento relativo al tablero.
+function centro(el) {
+    const t = $('choque-tablero').getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: r.left - t.left + r.width / 2, y: r.top - t.top + r.height / 2 };
+}
+function apuntar(caja) {
+    const arma = $('arma');
+    const prev = arma.style.transform; arma.style.transform = 'none';
+    const p = centro(arma), objetivo = centro(caja);
+    arma.style.transform = prev;
+    // el pivote está en (32%, 62%) del arma; se compensa para que el cañón quede alineado
+    const pivote = { x: p.x - arma.offsetWidth * 0.18, y: p.y + arma.offsetHeight * 0.12 };
+    const ang = Math.atan2(objetivo.y - pivote.y, objetivo.x - pivote.x) * 180 / Math.PI + 8;
+    arma.style.transform = `rotate(${ang}deg)`;
+}
+function moverMira(caja) {
+    const p = centro(caja), m = $('mira');
+    m.style.left = p.x + 'px'; m.style.top = p.y + 'px';
+}
+function chispas(x, y, colores, n) {
+    const t = $('choque-tablero');
+    for (let i = 0; i < n; i++) {
+        const s = document.createElement('div'); s.className = 'chispa';
+        const a = Math.random() * Math.PI * 2, d = 6 + Math.random() * 18;
+        s.style.left = x + 'px'; s.style.top = y + 'px';
+        s.style.background = colores[i % colores.length];
+        s.style.setProperty('--dx', Math.cos(a) * d + 'vh'); s.style.setProperty('--dy', Math.sin(a) * d + 'vh');
+        t.appendChild(s); setTimeout(() => s.remove(), 900);
+    }
+}
+
+function animarDisparo(d) {
+    const yo = animando;
+    $('audio-suspense').pause();
+    const objetivo = $(`caja-${d.fila}-${d.fase}`);
+    const otra = $(`caja-${d.fila === 'arriba' ? 'abajo' : 'arriba'}-${d.fase}`);
+    const arma = $('arma'), mira = $('mira');
+    arma.classList.add('apuntando');
+    mira.classList.remove('fija'); mira.classList.add('visible');
+    moverMira(otra); apuntar(otra);
+
+    // La mira duda entre las dos cajas y frena en la elegida.
+    const saltos = [otra, objetivo, otra, objetivo, otra, objetivo];
+    const pausas = [150, 170, 200, 240, 290, 350];
+    let t = 0;
+    saltos.forEach((caja, i) => { t += pausas[i]; setTimeout(() => { moverMira(caja); apuntar(caja); Sonido.tic(); }, t); });
+
+    // ¡Fuego!
+    setTimeout(() => {
+        if (animando !== yo) return;
+        mira.classList.add('fija');
+        const b = $('boca').getBoundingClientRect(), tb = $('choque-tablero').getBoundingClientRect();
+        const boca = { x: b.left - tb.left, y: b.top - tb.top }, dest = centro(objetivo);
+        const dist = Math.hypot(dest.x - boca.x, dest.y - boca.y), ang = Math.atan2(dest.y - boca.y, dest.x - boca.x) * 180 / Math.PI;
+        const tr = $('trazo');
+        Object.assign(tr.style, { left: boca.x + 'px', top: boca.y + 'px', width: dist + 'px' });
+        tr.style.setProperty('--rot', `rotate(${ang}deg)`);
+        const fg = $('fogonazo'); fg.style.left = boca.x + 'px'; fg.style.top = boca.y + 'px';
+        [tr, fg, arma].forEach(el => el.classList.remove('disparo', 'retroceso'));
+        void tr.offsetWidth;
+        tr.classList.add('disparo'); fg.classList.add('disparo'); arma.classList.add('retroceso');
+        Sonido.disparo();
+    }, t + 250);
+
+    // Impacto
+    setTimeout(() => {
+        if (animando !== yo) return;
+        yo.revelado = true;
+        mira.classList.remove('visible');
+        const p = centro(objetivo);
+        const aviso = $('choque-aviso');
+        if (d.boom) {
+            reproducir('audio-lose'); Sonido.explosion();
+            chispas(p.x, p.y, ['#ff922b', '#ffd43b', '#ff3b3b', '#555'], 26);
+            $('flash').classList.remove('boom'); void $('flash').offsetWidth; $('flash').classList.add('boom');
+            $('v-choque').classList.remove('sacudir'); void $('v-choque').offsetWidth; $('v-choque').classList.add('sacudir');
+            aviso.textContent = '¡BOOM! EXPLOTÓ'; aviso.style.color = '#ff3b3b';
+        } else {
+            reproducir('audio-check');
+            chispas(p.x, p.y, ['#51cf66', '#ffffff', '#ffd43b'], 14);
+            aviso.textContent = d.fase === 5 ? '¡LO LOGRÓ!' : '¡SE SALVÓ! AVANZA'; aviso.style.color = '#51cf66';
+        }
+        aviso.classList.add('visible');
+        renderChoque();
+        if (d.boom) objetivo.classList.add('explota');
+    }, t + 420);
+
+    // Fin de la animación (termina antes de que el servidor avance de nivel a los 2,8 s)
+    setTimeout(() => {
+        if (animando !== yo) return;
+        $('choque-aviso').classList.remove('visible');
+        arma.classList.remove('apuntando', 'retroceso');
+        arma.style.transform = '';
+        animando = null;
+        if (E.juego === 'choque') renderChoque();
+    }, t + 1250);
+}
+
+// ---------- TRIVIA ----------
+const FORMAS = ['▲', '◆', '●', '■'];
+let relojTrivia = null, finTrivia = 0, triviaClave = '';
+function renderTrivia() {
+    const t = E.trivia, v = $('v-trivia');
+    const clave = t.estado + ':' + t.indice;
+    if (t.estado === 'espera') {
+        if (triviaClave !== clave) v.innerHTML = `<div class="trivia-espera"><h2>❓ TRIVIA</h2>
+            <div class="qr-bloque"><img src="${urlQR(base + '/jugar.html?sala=' + E.sala)}"><div class="txt">📱 Escanea para jugar<br>Sala <span class="sala">${esc(E.sala)}</span><br><span id="trivia-conectados"></span></div></div>
+            <div class="chips" id="trivia-jugadores"></div></div>`;
+        $('trivia-conectados').textContent = `${E.conectados} conectados`;
+        $('trivia-jugadores').innerHTML = E.ultimosJugadores.map(n => `<span class="chip">🙋 ${esc(n)}</span>`).join('');
+    } else if (t.estado === 'pregunta' || t.estado === 'revelar') {
+        const q = t.pregunta;
+        if (triviaClave !== clave) {
+            v.innerHTML = `<div class="trivia-cab"><span>Pregunta ${t.indice + 1} de ${t.total}</span><div id="trivia-reloj"></div><span id="trivia-resp"></span></div>
+                <div id="trivia-pregunta">${esc(q.texto)}</div>
+                <div class="opciones">${q.ops.map((o, i) => `<div class="op op${i}" id="op-${i}"><span class="forma">${FORMAS[i]}</span><span>${esc(o)}</span><span class="cuenta"></span><div class="barra" style="width:0"></div></div>`).join('')}</div>`;
+            if (t.estado === 'revelar') { Sonido.ok(); }
+        }
+        $('trivia-resp').textContent = `✋ ${t.respondieron} respondieron`;
+        clearInterval(relojTrivia);
+        if (t.estado === 'pregunta') {
+            finTrivia = performance.now() + t.restanteMs;
+            const tick = () => {
+                const s = Math.max(0, Math.ceil((finTrivia - performance.now()) / 1000));
+                const r = $('trivia-reloj'); if (!r) return clearInterval(relojTrivia);
+                if (r.textContent !== String(s) && s <= 5 && s > 0) Sonido.tic();
+                r.textContent = s; r.classList.toggle('urgente', s <= 5);
+            };
+            tick(); relojTrivia = setInterval(tick, 200);
+        } else {
+            $('trivia-reloj').textContent = '✔'; $('trivia-reloj').classList.remove('urgente');
+            const max = Math.max(1, ...t.distribucion);
+            q.ops.forEach((_, i) => {
+                const el = $('op-' + i);
+                el.classList.toggle('correcta', i === t.correcta); el.classList.toggle('apagada', i !== t.correcta);
+                el.querySelector('.cuenta').textContent = t.distribucion[i];
+                el.querySelector('.barra').style.width = (t.distribucion[i] / max * 100) + '%';
             });
-            const btn = document.getElementById('btn-audio');
-            btn.innerText = "🔊 Sonido OK"; btn.style.background = "#238636";
-            setTimeout(() => btn.style.display = 'none', 3000);
         }
-
-        const bubbleContainer = document.getElementById('burbujas-fondo');
-        for (let i = 0; i < 20; i++) {
-            let b = document.createElement('div');
-            b.className = 'bubble'; b.style.left = Math.random() * 100 + 'vw';
-            b.style.width = Math.random() * 12 + 6 + 'px'; b.style.height = b.style.width;
-            b.style.animationDuration = Math.random() * 5 + 4 + 's';
-            bubbleContainer.appendChild(b);
+    } else if (t.estado === 'final') {
+        if (triviaClave !== clave) {
+            const r = t.ranking, top = [r[1], r[0], r[2]];
+            v.innerHTML = `<div class="trivia-espera"><h2>🏆 RESULTADOS</h2>
+                <div class="podio">${top.map((j, i) => j ? `<div class="p${[2, 1, 3][i]}"><span class="med">${['🥈', '🥇', '🥉'][i]}</span>${esc(j.nombre)}<br>${j.puntos} pts</div>` : '').join('')}</div>
+                <div class="ranking">${r.slice(3, 8).map((j, i) => `<div class="rk"><span class="pos">${i + 4}°</span>${esc(j.nombre)}<span class="pts">${j.puntos}</span></div>`).join('')}</div>
+                ${r.length ? '' : '<p style="font-size:3vh">Nadie respondió esta vez 😅</p>'}</div>`;
+            if (r.length) { Sonido.ganar(); lanzarConfeti(); }
         }
+    }
+    triviaClave = clave;
+}
 
-        function generarPatronAleatorio() {
-            let patron = ['ninguna']; 
-            for(let i = 1; i < 5; i++) patron.push(Math.random() < 0.5 ? 'cliente' : 'casa');
-            return patron;
-        }
-        patronAleatorio = generarPatronAleatorio();
+// ---------- MEMORICE ----------
+let memoClave = '', memoReloj = null, memoGanoVisto = false;
+function renderMemorice() {
+    const m = E.memorice, tab = $('memo-tablero');
+    const n = m.mazo.length;
+    // Elige la grilla con cartas más grandes, prefiriendo filas completas (sin huecos).
+    let cols = 4, mejor = -1;
+    for (let c = 2; c <= 8; c++) {
+        const f = Math.ceil(n / c);
+        const px = Math.min(innerHeight * 0.68 / f, innerWidth * 0.88 / c) - (f * c - n) * 25;
+        if (px > mejor) { mejor = px; cols = c; }
+    }
+    const filas = Math.ceil(n / cols);
+    const clave = m.mazo.map(c => c.id).join(',');
+    const lado = `min(${(68 / filas).toFixed(2)}vh, ${(88 / cols).toFixed(2)}vw)`;
+    if (memoClave !== clave) {
+        memoClave = clave; memoGanoVisto = false;
+        tab.style.gridTemplateColumns = `repeat(${cols}, ${lado})`;
+        tab.style.gridAutoRows = lado;
+        const reverso = E.marca.logo ? `<img src="${E.marca.logo}">` : '?';
+        tab.innerHTML = m.mazo.map(c => `<div class="carta" data-id="${c.id}"><div class="in"><div class="cara reverso">${reverso}</div><div class="cara frente" style="font-size:calc(${lado} * .5)"></div></div></div>`).join('');
+        tab.querySelectorAll('.carta').forEach(el => el.onclick = () => socket.emit('accion', { juego: 'memorice', tipo: 'voltear', datos: { id: +el.dataset.id } }));
+    }
+    m.mazo.forEach(c => {
+        const el = tab.querySelector(`.carta[data-id="${c.id}"]`);
+        const antes = el.classList.contains('vuelta');
+        el.classList.toggle('vuelta', c.v !== null);
+        el.classList.toggle('encontrada', c.encontrada);
+        if (c.v !== null) el.querySelector('.frente').textContent = c.v;
+        if (!antes && c.v !== null) Sonido.voltear();
+    });
 
-        const generarCajas = (idFila) => {
-            const fila = document.getElementById(idFila);
-            for(let i=1; i<=5; i++) {
-                let caja = document.createElement('div');
-                caja.className = i === 1 ? 'caja' : 'caja inactiva'; caja.innerText = '?';
-                caja.id = `${idFila.replace('fila-', '')}-caja-${i}`; fila.appendChild(caja);
-            }
-        };
-        generarCajas('fila-cliente'); generarCajas('fila-casa');
-        renderizarPiramide();
+    const cab = () => {
+        const seg = m.corriendo ? m.segundos + Math.floor((Date.now() - E.ahora) / 1000) : m.segundos;
+        const jug = m.modo === 2
+            ? m.nombres.map((nm, i) => `<span class="dato ${m.turno === i && m.estado === 'jugando' ? 'turno' : ''}">${esc(nm)}: ${m.puntos[i]}</span>`).join('')
+            : `<span class="dato">🙋 ${esc(m.nombres[0])}</span>`;
+        $('memo-cab').innerHTML = `${jug}<span class="dato">🔁 ${m.movimientos}</span><span class="dato">⏱ ${fmtTiempo(seg)}</span>`;
+    };
+    cab(); clearInterval(memoReloj); if (m.corriendo) memoReloj = setInterval(cab, 1000);
 
-        // COMPATIBILIDAD UNIVERSAL: MAC, WINDOWS, LINUX
-        function toggleFullscreen() {
-            let elem = document.documentElement;
-            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
-                if (elem.requestFullscreen) { elem.requestFullscreen(); }
-                else if (elem.webkitRequestFullscreen) { elem.webkitRequestFullscreen(); } // Safari / Mac
-                else if (elem.msRequestFullscreen) { elem.msRequestFullscreen(); } // Edge / Windows
-            } else {
-                if (document.exitFullscreen) { document.exitFullscreen(); }
-                else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
-                else if (document.msExitFullscreen) { document.msExitFullscreen(); }
-            }
-        }
+    const g = $('memo-ganador');
+    if (m.estado === 'gano') {
+        let texto;
+        if (m.modo === 2) {
+            texto = m.puntos[0] === m.puntos[1] ? '¡EMPATE!' : `¡GANÓ ${esc(m.nombres[m.puntos[0] > m.puntos[1] ? 0 : 1])}!`;
+        } else texto = '¡GANASTE!';
+        g.innerHTML = `<h2>${texto}</h2><p>${m.movimientos} movimientos · ${fmtTiempo(m.segundos)}</p>`;
+        g.classList.add('visible');
+        if (!memoGanoVisto) { memoGanoVisto = true; Sonido.ganar(); lanzarConfeti(); }
+    } else g.classList.remove('visible');
+}
 
-        function renderizarPiramide() {
-            const piramide = document.getElementById('piramide-premios'); 
-            piramide.innerHTML = '';
-            for(let i=1; i<=5; i++) {
-                let div = document.createElement('div');
-                div.className = `premio-item ${i === faseActual ? 'premio-actual' : ''}`;
-                div.id = `premio-fase-${i}`; div.innerText = `${i}° ${configJuego.premios[i-1]}`;
-                piramide.appendChild(div);
-            }
-        }
-
-        socket.on('aplicarConfig', (cfg) => {
-            document.getElementById('pin-display-big').classList.add('pin-oculto');
-            document.getElementById('pin-display-small').style.opacity = '1';
-
-            configJuego.premios = cfg.premios; configJuego.modoManual = cfg.modoManual; configJuego.mapaBombas = cfg.mapaBombas;
-            if(cfg.colorFondo) document.documentElement.style.setProperty('--bg-color', cfg.colorFondo);
-            if(cfg.colorCajas) document.documentElement.style.setProperty('--box-color', cfg.colorCajas);
-            if(cfg.colorTexto) document.documentElement.style.setProperty('--text-color', cfg.colorTexto);
-            if(cfg.fuente) document.documentElement.style.setProperty('--main-font', cfg.fuente);
-            if(cfg.tamanoTexto) document.documentElement.style.setProperty('--title-size', cfg.tamanoTexto + 'px');
-
-            if(cfg.logoBase64 && cfg.logoBase64 !== "") {
-                document.getElementById('logo-img').src = cfg.logoBase64;
-                document.getElementById('logo-img').style.display = 'block';
-            } else {
-                document.getElementById('logo-img').style.display = 'none';
-            }
-            renderizarPiramide();
-        });
-
-        socket.on('ejecutarAbrir', (data) => {
-            if(juegoTerminado) return;
-            document.getElementById('audio-suspense').pause();
-            const cajaEl = document.getElementById(`${data.seleccion}-caja-${faseActual}`);
-            const overlay = document.getElementById('mensaje-overlay');
-            
-            let esBomba = configJuego.modoManual ? !!configJuego.mapaBombas[`${data.seleccion}-${faseActual}`] : (patronAleatorio[faseActual - 1] === data.seleccion);
-
-            if(esBomba) {
-                cajaEl.innerText = "❌"; cajaEl.classList.add('caja-mala'); cajaEl.classList.add('anim-explotar'); 
-                document.getElementById('audio-lose').play().catch(()=>{});
-                overlay.innerHTML = "¡BOOM! EXPLOTÓ"; overlay.style.color = "#ff3333"; overlay.classList.add('mostrar-mensaje'); 
-                juegoTerminado = true;
-            } else {
-                cajaEl.innerText = "✔️"; cajaEl.classList.add('caja-correcta');
-                if(faseActual === 5) {
-                    document.getElementById('audio-win').play().catch(()=>{});
-                    overlay.style.top = "40%"; overlay.style.fontSize = "60px";
-                    overlay.innerHTML = `¡GANASTE!<br><span style="font-size:45px;">🏆 ${configJuego.premios[4]}</span>`;
-                    overlay.className = "mostrar-mensaje arcade-win"; 
-                    juegoTerminado = true;
-                } else {
-                    document.getElementById('audio-check').play().catch(()=>{});
-                    overlay.innerHTML = "¡ACIERTO! AVANZAS"; overlay.style.color = "#33ff33"; overlay.classList.add('mostrar-mensaje');
-                    setTimeout(() => { 
-                        faseActual++; actualizarFaseVisual(); overlay.classList.remove('mostrar-mensaje');
-                        document.getElementById('audio-suspense').play().catch(()=>{});
-                    }, 1400);
-                }
-            }
-            socket.emit('syncTablero', { faseActual, juegoTerminado });
-        });
-
-        function actualizarFaseVisual() {
-            document.querySelectorAll('.premio-item').forEach(el => el.classList.remove('premio-actual'));
-            if(document.getElementById(`premio-fase-${faseActual}`)) document.getElementById(`premio-fase-${faseActual}`).classList.add('premio-actual');
-            for(let i=1; i<=5; i++) {
-                let cc = document.getElementById(`cliente-caja-${i}`); let hc = document.getElementById(`casa-caja-${i}`);
-                if(i === faseActual) { cc.classList.remove('inactiva'); hc.classList.remove('inactiva'); } 
-                else if (i > faseActual) { cc.classList.add('inactiva'); hc.classList.add('inactiva'); }
-            }
-        }
-
-        socket.on('ejecutarReiniciar', () => {
-            faseActual = 1; juegoTerminado = false; configJuego.modoManual = false; patronAleatorio = generarPatronAleatorio(); 
-            let audioSuspense = document.getElementById('audio-suspense');
-            audioSuspense.currentTime = 0;
-            let playPromise = audioSuspense.play();
-            if (playPromise !== undefined) playPromise.catch(error => console.log("Audio prevenido"));
-            
-            const overlay = document.getElementById('mensaje-overlay');
-            overlay.className = ""; overlay.innerHTML = ""; overlay.style.top = "85px"; overlay.style.fontSize = "35px"; 
-            
-            for(let i=1; i<=5; i++) {
-                let cc = document.getElementById(`cliente-caja-${i}`); let ch = document.getElementById(`casa-caja-${i}`);
-                cc.className = (i === 1) ? 'caja' : 'caja inactiva'; ch.className = (i === 1) ? 'caja' : 'caja inactiva';
-                cc.innerText = '?'; ch.innerText = '?';
-            }
-            actualizarFaseVisual(); 
-            socket.emit('syncTablero', { faseActual, juegoTerminado });
-        });
-    </script>
+// ---------- MURO ----------
+const COLORES_NOTA = ['#ffe066', '#ffa8a8', '#a5d8ff', '#b2f2bb', '#d0bfff', '#ffd8a8', '#96f2d7', '#fcc2d7'];
+let muroVistos = new Set();
+function renderMuro() {
+    const lista = E.muro.mensajes.slice(-16).reverse();
+    const cont = $('muro-lista');
+    if (!lista.length) { cont.innerHTML = '<div class="muro-vacio">Todavía no hay mensajes. ¡Sé el primero! 📱</div>'; return; }
+    cont.innerHTML = lista.map((m, i) => {
+        const nuevo = !muroVistos.has(m.id);
+        return `<div class="nota ${m.especial ? 'especial' : ''}" style="background:${COLORES_NOTA[m.id % COLORES_NOTA.length]}; transform:rotate(${(m.id % 5) - 2}deg); ${nuevo ? '' : 'animation:none'}">
+            <div class="quien">${esc(m.nombre)}</div>${esc(m.texto)}</div>`;
+    }).join('');
+    const hayNuevos = lista.some(m => !muroVistos.has(m.id));
+    lista.forEach(m => muroVistos.add(m.id));
+    if (hayNuevos) Sonido.ok();
+}
+</script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 {
   "name": "juego-restobar",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Plataforma de juegos para bares: Choque de Cajas, Trivia, Memorice y Muro, con control desde el celular.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
@@ -12,6 +12,10 @@
   "type": "commonjs",
   "dependencies": {
     "express": "^5.2.1",
+    "qrcode": "^1.5.4",
     "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
