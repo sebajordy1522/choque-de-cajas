@@ -1,0 +1,13 @@
+{
+  "name": "La Junta · Juegos para juntarse",
+  "short_name": "La Junta",
+  "description": "Juegos rápidos para jugar en grupo: una pantalla y todos juegan desde su celular.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0b12",
+  "theme_color": "#0b0b12",
+  "lang": "es",
+  "icons": [
+    { "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

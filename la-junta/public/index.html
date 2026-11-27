@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b12">
+<meta name="description" content="Juegos para juntarse: Trivia, Verdadero o Falso, Ruleta, Penitencias y más. Una pantalla, todos juegan desde su celular. En casa, con amigos o en tu local.">
+<title>La Junta · Juegos para juntarse</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<script src="/js/reglas.js"></script>
+<style>
+:root { --acento:#f5b301; --rosa:#ff4d6d; --fondo:#0b0b12; --tarjeta:#161622; --suave:#a3a3b8; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--fondo); color:#fff; overflow-x:hidden; }
+a { color:inherit; }
+.contenedor { max-width:1100px; margin:0 auto; padding:0 16px; }
+header.top { position:sticky; top:0; z-index:10; background:rgba(11,11,18,.85); backdrop-filter: blur(10px); border-bottom:1px solid rgba(255,255,255,.06); }
+header.top .contenedor { display:flex; align-items:center; justify-content:space-between; height:60px; }
+.logo { font-weight:900; font-size:22px; letter-spacing:.02em; display:flex; align-items:center; gap:8px; text-decoration:none; }
+.logo span { color:var(--acento); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:14px; padding:14px 22px; font-size:17px; font-weight:800; cursor:pointer; text-decoration:none; transition: transform .15s; font-family:inherit; }
+.btn:active { transform: scale(.97); }
+.btn-1 { background:var(--acento); color:#000; box-shadow:0 6px 0 #a87a00; }
+.btn-2 { background:#fff; color:#000; box-shadow:0 6px 0 #999; }
+.btn-3 { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.25); }
+.btn-chico { padding:9px 14px; font-size:14px; box-shadow:none; }
+
+/* Hero */
+.hero { position:relative; padding:60px 0 70px; overflow:hidden; }
+.hero::before { content:''; position:absolute; inset:-30%; background: radial-gradient(circle at 20% 30%, rgba(245,179,1,.25), transparent 40%), radial-gradient(circle at 80% 20%, rgba(255,77,109,.22), transparent 40%), radial-gradient(circle at 60% 90%, rgba(76,110,245,.2), transparent 40%); z-index:-1; animation: girar 30s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.hero .contenedor { display:grid; grid-template-columns: 1.2fr 1fr; gap:30px; align-items:center; }
+.hero h1 { font-size: clamp(38px, 6vw, 68px); line-height:1.02; margin:0 0 16px; font-weight:900; }
+.hero h1 em { font-style:normal; color:var(--acento); }
+.hero p.lead { font-size:clamp(17px, 2vw, 21px); color:#d0d0e0; margin:0 0 26px; line-height:1.5; }
+.acciones { display:flex; flex-wrap:wrap; gap:14px; }
+.unirse { margin-top:22px; display:flex; gap:8px; max-width:420px; }
+.unirse input { flex:1; min-width:0; width:0; padding:14px; border-radius:14px; border:2px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:#fff; font-size:20px; font-weight:900; letter-spacing:.3em; text-transform:uppercase; text-align:center; }
+.mascota { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.mascota .junti { width:min(260px, 60vw); height:auto; animation: saltito 1.8s ease-in-out infinite; overflow:visible; }
+@keyframes saltito { 50% { transform: translateY(-14px) rotate(-3deg); } }
+.globo { background:#fff; color:#111; padding:14px 18px; border-radius:18px; font-weight:800; font-size:17px; max-width:300px; text-align:center; position:relative; }
+.globo::after { content:''; position:absolute; bottom:-12px; left:50%; margin-left:-12px; border:12px solid transparent; border-top-color:#fff; border-bottom:0; }
+
+section { padding:60px 0; }
+h2.titulo { font-size:clamp(28px, 4vw, 42px); margin:0 0 10px; font-weight:900; text-align:center; }
+p.sub { text-align:center; color:var(--suave); margin:0 auto 34px; max-width:640px; font-size:18px; }
+
+/* Pasos */
+.pasos { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+.paso { background:var(--tarjeta); border-radius:20px; padding:24px; border:1px solid rgba(255,255,255,.06); }
+.paso .n { width:44px; height:44px; border-radius:50%; background:var(--acento); color:#000; font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+.paso h3 { margin:0 0 6px; } .paso p { margin:0; color:var(--suave); line-height:1.5; }
+
+/* Juegos */
+.juegos { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+.juego { border-radius:20px; padding:20px; min-height:170px; display:flex; flex-direction:column; gap:6px; position:relative; overflow:hidden; transition: transform .2s; cursor:default; }
+.juego:hover { transform: translateY(-4px) rotate(-1deg); }
+.juego .e { font-size:42px; }
+.juego h3 { margin:4px 0 0; font-size:20px; }
+.juego p { margin:0; font-size:15px; opacity:.9; line-height:1.4; }
+
+/* Para quién */
+.para { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+.para-card { background:var(--tarjeta); border-radius:20px; padding:26px; border:1px solid rgba(255,255,255,.06); }
+.para-card .e { font-size:44px; }
+.para-card h3 { margin:8px 0; font-size:22px; }
+.para-card ul { margin:0; padding-left:20px; color:#d0d0e0; line-height:1.7; }
+.para-card.destacada { border:2px solid var(--acento); box-shadow:0 0 40px rgba(245,179,1,.15); }
+
+.cta { text-align:center; background: linear-gradient(135deg, rgba(245,179,1,.15), rgba(255,77,109,.15)); border-radius:28px; padding:50px 20px; }
+footer { padding:30px 0 50px; color:var(--suave); text-align:center; font-size:14px; }
+
+@media (max-width: 860px) {
+    .hero .contenedor { grid-template-columns:minmax(0, 1fr); text-align:center; }
+    .acciones, .unirse { justify-content:center; margin-left:auto; margin-right:auto; }
+    .mascota { order:-1; }
+    .pasos, .para { grid-template-columns:1fr; }
+    .juegos { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 420px) { .juegos { grid-template-columns:1fr; } .acciones .btn { width:100%; } }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="contenedor">
+    <a class="logo" href="#">🎉 La <span>Junta</span></a>
+    <a class="btn btn-1 btn-chico" href="/pantalla.html">Crear sala</a>
+</div></header>
+
+<div class="hero"><div class="contenedor">
+    <div>
+        <h1>Juegos para <em>juntarse</em>.<br>Una pantalla, todos juegan.</h1>
+        <p class="lead">Trivia, Verdadero o Falso, Ruleta, Penitencias y más. Cada uno juega desde su celular, sin descargar nada. Sirve en casa, en el carrete con amigos o en tu bar.</p>
+        <div class="acciones">
+            <a class="btn btn-1" href="/pantalla.html">📺 Crear sala</a>
+            <a class="btn btn-3" href="#juegos">Ver juegos</a>
+        </div>
+        <form class="unirse" onsubmit="event.preventDefault(); const c=this.codigo.value.trim().toUpperCase(); if(c) location.href='/jugar.html?sala='+encodeURIComponent(c);">
+            <input name="codigo" maxlength="4" placeholder="CÓDIGO" autocomplete="off" aria-label="Código de sala">
+            <button class="btn btn-2" type="submit">Unirme</button>
+        </form>
+    </div>
+    <div class="mascota">
+        <div class="globo" id="globo">¡Hola! Soy Junti 👋 Yo explico cada juego.</div>
+        <div id="junti"></div>
+    </div>
+</div></div>
+
+<section id="como"><div class="contenedor">
+    <h2 class="titulo">Así de fácil</h2>
+    <p class="sub">Necesitas una pantalla (TV, notebook o tablet) y los celulares de todos.</p>
+    <div class="pasos">
+        <div class="paso"><div class="n">1</div><h3>Crea la sala</h3><p>Abre La Junta en la pantalla grande. Aparece un código QR y el código de la sala.</p></div>
+        <div class="paso"><div class="n">2</div><h3>Todos se unen</h3><p>Cada uno escanea el QR con su celular y escribe su nombre. Sin apps ni registros.</p></div>
+        <div class="paso"><div class="n">3</div><h3>¡A jugar!</h3><p>El anfitrión elige el juego desde su celular. Junti explica las reglas y empieza la competencia.</p></div>
+    </div>
+</div></section>
+
+<section id="juegos"><div class="contenedor">
+    <h2 class="titulo">8 juegos rápidos</h2>
+    <p class="sub">Partidas de 1 a 5 minutos. Ideal para romper el hielo y mantener a todos enganchados.</p>
+    <div class="juegos" id="lista-juegos"></div>
+</div></section>
+
+<section id="para"><div class="contenedor">
+    <h2 class="titulo">Para cada junta</h2>
+    <p class="sub">Los mismos juegos, adaptados a cada ocasión.</p>
+    <div class="para">
+        <div class="para-card"><div class="e">🏠</div><h3>En familia</h3><ul><li>Mazo de penitencias sin alcohol</li><li>Trivia y V/F para todas las edades</li><li>Ruleta para decidir quién lava 😅</li></ul></div>
+        <div class="para-card"><div class="e">🍻</div><h3>Con amigos</h3><ul><li>Penitencias para el carrete</li><li>Ruleta de quién toma</li><li>Preguntas propias sobre el grupo</li></ul></div>
+        <div class="para-card destacada"><div class="e">🎤</div><h3>En tu local</h3><ul><li>Premios reales: tragos, descuentos, 2x1</li><li>Rifas con números (ej. 001 al 250)</li><li>Tu logo y colores en la pantalla</li><li>Estadísticas de participación</li></ul></div>
+    </div>
+</div></section>
+
+<section><div class="contenedor"><div class="cta">
+    <h2 class="titulo">¿Armamos la junta?</h2>
+    <p class="sub">Abre la sala en la pantalla grande y comparte el QR.</p>
+    <a class="btn btn-1" href="/pantalla.html">📺 Crear sala ahora</a>
+</div></div></section>
+
+<footer><div class="contenedor">🎉 La Junta · Juega con responsabilidad: las penitencias y premios con alcohol son solo para mayores de edad.</div></footer>
+
+<script>
+document.getElementById('junti').innerHTML = svgJunti(260);
+const COLORES = ['#e03131', '#1971c2', '#2f9e44', '#e8a400', '#9c36b5', '#f76707', '#0c8599', '#c2255c'];
+const ORDEN = ['trivia', 'vf', 'memorice', 'choque', 'segundero', 'ruleta', 'penitencia', 'muro'];
+document.getElementById('lista-juegos').innerHTML = ORDEN.map((k, i) => {
+    const r = REGLAS[k];
+    return `<div class="juego" style="background:${COLORES[i]}" onmouseenter="decir('${k}')"><span class="e">${r.emoji}</span><h3>${r.nombre}</h3><p>${r.corta}. ${r.pasos[0]}</p></div>`;
+}).join('');
+const globo = document.getElementById('globo');
+function decir(k) { const r = REGLAS[k]; globo.textContent = `${r.emoji} ${r.nombre}: ${r.pasos[1]}`; }
+let i = 0;
+setInterval(() => decir(ORDEN[i++ % ORDEN.length]), 4000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

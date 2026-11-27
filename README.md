@@ -34,3 +34,7 @@ El computador y los celulares tienen que estar en la misma red WiFi. Si el servi
 - Los resultados se deciden en el servidor: en Choque de Cajas la bomba se sortea en el momento del disparo, según la dificultad elegida.
 - Cada juego vive en `juegos/` y exporta `crear`, `accion`, `vista` y `permisos`. Para agregar un juego nuevo, crea su archivo, regístralo en `server.js` y agrega su vista en `pantalla.html`.
 - El banco de preguntas de la Trivia está en `juegos/preguntas.js`.
+
+## Versión nueva: La Junta
+
+En la carpeta [`la-junta/`](la-junta/) está la nueva versión para casa, amigos y locales: 8 juegos, landing page, reglas con mascota y app instalable. Esta versión de la raíz sigue funcionando igual.
