@@ -414,11 +414,11 @@ const CARTA = [
     ["Mechada", 17990, "Carne mechada, queso mantecoso y salsa de la casa.", { foto: "papas.jpg", destacado: true }],
     ["Saltadas", 24990, "Lomo o pollo saltado y salsa de la casa."],
     ["Pichanga Sureña", 16990, "Pichanga, tomate y palta fresca."],
-    ["Bravas", 12990, "Papas rústicas con aceite de ajo y merkén.", { tags: ["picante"] }]
+    ["Bravas", 10990, "Papas rústicas con aceite de ajo y merkén.", { tags: ["picante"] }]
   ]},
   { cat: "Para compartir", sub: "Tablas", items: [
-    ["Fría", 22990, "Jamón y quesos, mix de frutos secos, trilogía de aceitunas y frutas de la estación."],
-    ["Mix de Quesadillas", 17990, "Quesadilla de camarón al ajillo, champiñones, vegetales asados y mechada."],
+    ["Fría", 19990, "Jamón y quesos, mix de frutos secos, trilogía de aceitunas y frutas de la estación."],
+    ["Mix de Quesadillas", 15990, "Quesadilla de camarón al ajillo, champiñones, vegetales asados y mechada."],
     ["Del Mar", 24990, "Ceviche mixto, brocheta de camarón apanado, calugas de pescado, ostiones parmesano y salsa de la casa.", { tags: ["firma"] }],
     ["De Tierra", 20990, "Salteado de lomo y champiñones, chorizo ahumado, chicken tenders y pebre."]
   ]},
@@ -426,11 +426,11 @@ const CARTA = [
     ["Ceviche Clásico", 12990, "Atún o salmón fresco con cebolla morada, pimentón, cilantro, leche de tigre y palta."],
     ["Ceviche Mixto", 14990, "Atún, salmón, camarón y pulpo con cebolla morada, pimentón, cilantro, leche de tigre y palta.", { foto: "ceviche.jpg", destacado: true }]
   ]},
-  { cat: "Sushi", sub: "Tablas", nota: "Detalle completo y precios por confirmar", items: [
-    ["Tabla 15 piezas", null, "Roll envuelto en sésamo y roll furay."],
-    ["Tabla 20 piezas", null, "Roll envuelto en sésamo y hosomaki."],
-    ["Tabla 32 piezas", null, "Rolls furay, bolitas crispy y gyosas."],
-    ["Tabla 42 piezas", null, "Roll envuelto en palta, roll furay acevichado, futomaki y roll envuelto en queso.", { foto: "tabla-sushi.jpg", destacado: true }]
+  { cat: "Sushi", sub: "Tablas", items: [
+    ["Tabla 15 piezas", 10990, "Roll envuelto en sésamo (5): salmón, cebollín y queso philadelphia. Roll furay (10): camarón cocido, palta y queso philadelphia."],
+    ["Tabla 20 piezas", 12990, "Roll envuelto en sésamo (10): camarón furay, queso philadelphia y palta. Hosomaki (8): salmón y pepino. Nigiri (2): salmón fresco sobre arroz."],
+    ["Tabla 32 piezas Hot", 15990, "Roll furay (10): pollo teriyaki, queso philadelphia y cebollín. Roll furay (10): camarón, champiñón, queso philadelphia y ciboulette. Bolitas crispy (6). Gyosas de pollo (6)."],
+    ["Tabla 42 piezas", 20990, "Roll envuelto en palta (10): salmón, queso philadelphia y cebollín. Roll furay acevichado (10). Futomaki (12): atún, philadelphia, pepino, pimentón, palta, cebollín y masago. Roll envuelto en queso (10): salmón y palta con maní japonés.", { foto: "tabla-sushi.jpg", destacado: true }]
   ]},
   { cat: "Sushi", sub: "California", items: [
     ["California Roll", 5990, "Salmón, queso crema y palta."],
@@ -482,16 +482,16 @@ const CARTA = [
     ["Maguro", 7990, "Atún."],
     ["Tako", 7990, "Pulpo."]
   ]},
-  { cat: "Sushi", sub: "Rolls especiales", nota: "Detalle completo y precios por confirmar", items: [
-    ["Baby Spicy", null, "Hosomaki relleno de atún con toque ahumado.", { tags: ["picante"] }],
-    ["Crunchy Roll", null, "Futomaki furay relleno con queso philadelphia."],
-    ["Sake Crunch", null, "Roll relleno de gratín, envuelto en salmón furay."],
-    ["Meat Roll", null, "Roll furay relleno de carne y queso cheddar."],
-    ["Peanut Cheese", null, "Roll relleno de pollo y queso philadelphia."],
-    ["Sake Grill", null, "Roll relleno de camarón envuelto en salmón."],
-    ["California Roll", null, "Roll california con acevichado de salmón."],
-    ["Light Roll", null, "Roll sin arroz, envuelto en salmón."],
-    ["Tako Roll", null, "Roll relleno de pulpo."]
+  { cat: "Sushi", sub: "Rolls especiales", items: [
+    ["Baby Spicy (8 piezas)", 7800, "Hosomaki relleno de atún crudo, cubierto de topping spicy con un toque ahumado.", { tags: ["picante"] }],
+    ["Crunchy Roll (12 piezas)", 12900, "Futomaki furay relleno de camarón cocido, palta, cebollín y queso philadelphia, cubierto de topping acevichado."],
+    ["Sake Crunch (10 piezas)", 12900, "Roll relleno de gratín de jaiba, camarón y ciboulette, envuelto en salmón furay."],
+    ["Meat Roll (10 piezas)", 9990, "Roll furay relleno de carne mechada, palta, queso philadelphia y queso cheddar."],
+    ["Peanut Cheese (10 piezas)", 11900, "Roll relleno de pollo teriyaki, pimentón asado y palta, envuelto en queso philadelphia y cubierto de maní japonés."],
+    ["Sake Grill (10 piezas)", 10990, "Roll relleno de camarón furay, palta y queso philadelphia, envuelto en salmón flameado con salsa unagi.", { tags: ["firma"] }],
+    ["California Rainbow (10 piezas)", 8900, "Roll california relleno de pulpo, cebollín y pimentón, con topping acevichado de salmón y palta."],
+    ["Light Roll (8 piezas)", 9990, "Roll sin arroz, relleno de camarón, atún, palta y cebollín, envuelto en salmón fresco."],
+    ["Tako Roll (10 piezas)", 7990, "Roll relleno de pulpo, palta y cebollín, cubierto de masago."]
   ]},
   { cat: "Cocina japonesa", sub: "Entradas calientes", items: [
     ["Ebi Furay", 4380, "Camarones fritos servidos con salsa tonkatsu."],
