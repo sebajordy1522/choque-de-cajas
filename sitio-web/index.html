@@ -369,7 +369,8 @@ const LOCAL = {
   whatsapp: "",
   direccion: "Limache, Región de Valparaíso",
   mapa: "Club Urmeneta Limache",
-  horario: null,
+  // Martes a jueves 16:00–01:00 · viernes y sábado 16:00–02:30 · domingo y lunes cerrado
+  horario: { 0: null, 1: null, 2: [16, 25], 3: [16, 25], 4: [16, 25], 5: [16, 26.5], 6: [16, 26.5] },
   cinta: ["Sushi & rolls", "Hamburguesas angus", "Ceviches", "Tablas para compartir", "Papas mechada", "Lounge bar en Limache"]
 };
 
