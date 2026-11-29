@@ -3,89 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Caja Restobar</title>
+<title>Club Urmeneta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Tragos de autor, schop helado y comida para compartir. Revisa la carta y reserva por WhatsApp.">
+<meta name="description" content="Club Urmeneta, lounge bar & restaurant en Limache. Sushi, hamburguesas angus, ceviches y tablas para compartir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Manrope:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Syncopate:wght@700&family=Manrope:wght@400;500;700&family=Space+Mono&display=swap">
 <style>
-/* Layout: una sola columna "de noche" — hero con fotos en movimiento, cinta de promos, carrusel de destacados, carta con pestañas, juego, galería y datos de contacto. */
+/* Layout: una columna "de noche" con la identidad de la carta impresa (azul pizarra + dorado):
+   hero con fotos en movimiento, cinta, destacados deslizables, carta con pestañas, juego, galería y contacto. */
 :root {
-  --ground: #15100f;      /* fondo: madera oscura de barra */
-  --surface: #211917;     /* tarjetas */
-  --line: #3a2d29;
-  --text: #f4e9da;        /* crema cálido */
-  --muted: #b9a693;
-  --amber: #f0a43a;       /* ámbar whisky: acento principal */
-  --amber-ink: #1c1206;
-  --berry: #d2546a;       /* mora: etiquetas y detalles */
+  --ground: #0d151e;      /* azul pizarra de la carta */
+  --surface: #142130;
+  --line: #263a4d;
+  --text: #f0e7d7;        /* papel crema */
+  --muted: #a7b2bc;
+  --gold: #e2b866;        /* dorado del logo */
+  --gold-ink: #18120a;
+  --spice: #e2785c;       /* picante */
+  --leaf: #8fc49a;        /* veggie */
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --brand: "Syncopate", "Arial Black", sans-serif;
   --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
   --r: 14px;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body { margin: 0; background: var(--ground); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--display); line-height: .95; margin: 0; text-wrap: balance; letter-spacing: .01em; }
-h2 { font-size: clamp(2.6rem, 7vw, 4.6rem); font-weight: 900; text-transform: uppercase; }
-.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); margin: 0 0 .6rem; }
+h1, h2, h3 { font-family: var(--display); line-height: .95; margin: 0; text-wrap: balance; letter-spacing: .02em; }
+h2 { font-size: clamp(2.6rem, 7vw, 4.4rem); font-weight: 900; text-transform: uppercase; }
+.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin: 0 0 .6rem; }
 section { padding-block: clamp(3.5rem, 8vw, 6rem); }
 .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 2rem; }
-.sec-head p { margin: 0; color: var(--muted); max-width: 42ch; }
+.sec-head p { margin: 0; color: var(--muted); max-width: 44ch; }
+[data-hide] { display: none !important; }
 
 /* ---------- Botones ---------- */
-.btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1.3rem; border-radius: 999px; font: 700 1rem var(--body); text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: transform .15s, background .2s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.3rem; border-radius: 999px; font: 700 1rem var(--body); text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: transform .15s, background .2s; }
 .btn:active { transform: scale(.97); }
-.btn-amber { background: var(--amber); color: var(--amber-ink); }
-.btn-amber:hover { background: #ffb952; }
+.btn-gold { background: var(--gold); color: var(--gold-ink); }
+.btn-gold:hover { background: #f0c97c; }
 .btn-ghost { border-color: var(--text); color: var(--text); background: transparent; }
-.btn-ghost:hover { background: rgba(244,233,218,.1); }
+.btn-ghost:hover { background: rgba(240,231,215,.1); }
 .btn svg { width: 20px; height: 20px; flex: none; }
 
 /* ---------- Header ---------- */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--ground); }
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: rgba(21,16,15,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: rgba(13,21,30,.84); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 64px; }
-.logo { font-family: var(--display); font-weight: 900; font-size: 1.7rem; text-transform: uppercase; text-decoration: none; letter-spacing: .02em; }
-.logo span { color: var(--amber); }
+.logo { text-decoration: none; display: grid; line-height: 1; }
+.logo b { font-family: var(--brand); font-size: 1.05rem; letter-spacing: .08em; }
+.logo b span { color: var(--gold); }
+.logo small { font-size: .55rem; letter-spacing: .42em; color: var(--muted); margin-top: .3rem; }
 nav.links { display: flex; gap: 1.4rem; }
 nav.links a { text-decoration: none; font-weight: 600; color: var(--muted); }
 nav.links a:hover { color: var(--text); }
 header .btn { min-height: 42px; padding: 0 1rem; font-size: .92rem; }
-@media (max-width: 760px) { nav.links { display: none; } }
+@media (max-width: 820px) { nav.links { display: none; } }
 
-/* ---------- Hero con fotos en movimiento (Ken Burns) ---------- */
-.hero { position: relative; overflow: hidden; min-height: min(86vh, 760px); display: grid; align-items: end; isolation: isolate; }
+/* ---------- Hero con fotos en movimiento ---------- */
+.hero { position: relative; overflow: hidden; min-height: min(88vh, 780px); display: grid; align-items: end; isolation: isolate; }
 .hero-slides { position: absolute; inset: 0; z-index: -2; }
 .hero-slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
 .hero-slides img.on { opacity: 1; animation: kenburns 9s ease-out forwards; }
 .hero-slides img:first-child { opacity: 1; }
+.hero-slides img.frontis { object-position: 50% 42%; }
 @keyframes kenburns { from { transform: scale(1.18) translate(2%, 1%); } to { transform: scale(1.02) translate(0, 0); } }
-.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(21,16,15,.25) 0%, rgba(21,16,15,.35) 40%, var(--ground) 98%); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(13,21,30,.35) 0%, rgba(13,21,30,.45) 45%, var(--ground) 98%); }
 .hero .wrap { width: 100%; padding-block: 6rem 3.5rem; }
-.status { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .85rem; border-radius: 999px; background: rgba(21,16,15,.7); border: 1px solid var(--line); font-size: .88rem; font-weight: 600; }
-.status i { width: 9px; height: 9px; border-radius: 50%; background: #5fd38a; box-shadow: 0 0 0 0 rgba(95,211,138,.6); animation: pulse 2s infinite; }
-.status.closed i { background: var(--berry); animation: none; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(95,211,138,0); } 100% { box-shadow: 0 0 0 0 rgba(95,211,138,0); } }
-.hero h1 { font-size: clamp(3.6rem, 13vw, 9rem); font-weight: 900; text-transform: uppercase; margin: 1rem 0 .8rem; }
-.hero h1 em { font-style: normal; color: var(--amber); display: block; }
-.hero p.lead { font-size: clamp(1.05rem, 2.4vw, 1.3rem); max-width: 34ch; margin: 0 0 1.6rem; color: var(--text); }
+.status { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .85rem; border-radius: 999px; background: rgba(13,21,30,.72); border: 1px solid var(--line); font-size: .88rem; font-weight: 600; }
+.status i { width: 9px; height: 9px; border-radius: 50%; background: #5fd38a; animation: pulse 2s infinite; }
+.status.closed i { background: var(--spice); animation: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(95,211,138,.6); } 70%, 100% { box-shadow: 0 0 0 9px rgba(95,211,138,0); } }
+.hero .kicker { font-family: var(--brand); font-size: clamp(.7rem, 1.6vw, .9rem); letter-spacing: .5em; color: var(--gold); margin: 1.2rem 0 .4rem; }
+.hero h1 { font-family: var(--brand); font-size: clamp(2.3rem, 9vw, 6.4rem); font-weight: 700; line-height: 1; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 1rem; }
+.hero h1 span { display: block; color: var(--gold); font-size: .62em; letter-spacing: .12em; }
+.hero p.lead { font-size: clamp(1.05rem, 2.4vw, 1.3rem); max-width: 36ch; margin: 0 0 1.6rem; }
 .ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
 
-/* ---------- Cinta de promos ---------- */
-.ticker { background: var(--amber); color: var(--amber-ink); overflow: hidden; border-block: 2px solid var(--amber-ink); }
-.ticker-track { display: flex; width: max-content; animation: slide 32s linear infinite; }
-.ticker span { font-family: var(--display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; padding: .55rem 1.4rem; white-space: nowrap; }
+/* ---------- Cinta ---------- */
+.ticker { background: var(--gold); color: var(--gold-ink); overflow: hidden; }
+.ticker-track { display: flex; width: max-content; animation: slide 36s linear infinite; }
+.ticker span { font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: .06em; text-transform: uppercase; padding: .55rem 1.4rem; white-space: nowrap; }
 .ticker span::after { content: "✦"; margin-left: 2.8rem; }
 @keyframes slide { to { transform: translateX(-50%); } }
 
-/* ---------- Destacados (carrusel deslizable) ---------- */
+/* ---------- Destacados ---------- */
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 30%); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 @media (max-width: 760px) { .rail { grid-auto-columns: 78%; } }
 .pick { scroll-snap-align: start; position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 5; max-width: 100%; background: var(--surface); cursor: pointer; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; }
@@ -93,62 +102,70 @@ header .btn { min-height: 42px; padding: 0 1rem; font-size: .92rem; }
 .pick:nth-child(2n) img { animation-delay: -3s; }
 @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.08); } }
 .pick:hover img { transform: scale(1.14); animation-play-state: paused; }
-.pick .cap { position: absolute; inset: auto 0 0 0; padding: 3rem 1rem 1rem; background: linear-gradient(transparent, rgba(12,8,7,.92)); display: flex; justify-content: space-between; align-items: end; gap: .5rem; }
+.pick .cap { position: absolute; inset: auto 0 0 0; padding: 3rem 1rem 1rem; background: linear-gradient(transparent, rgba(8,13,19,.94)); display: flex; justify-content: space-between; align-items: end; gap: .5rem; }
 .pick h3 { font-size: 1.9rem; text-transform: uppercase; }
 .pick small { display: block; color: var(--muted); font-size: .85rem; margin-top: .3rem; }
 .price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pick .price { background: var(--amber); color: var(--amber-ink); padding: .2rem .6rem; border-radius: 999px; font-size: .95rem; }
+.pick .price { background: var(--gold); color: var(--gold-ink); padding: .2rem .6rem; border-radius: 999px; font-size: .95rem; }
 
 /* ---------- Carta ---------- */
 #carta { background: var(--surface); }
-.tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1.6rem; }
-.tabs { display: flex; gap: .4rem; overflow-x: auto; padding: 4px; background: var(--ground); border-radius: 999px; border: 1px solid var(--line); max-width: 100%; }
+.tools { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 20; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding-block: .8rem; margin-bottom: 1rem; background: var(--surface); }
+.tabs { display: flex; gap: .4rem; overflow-x: auto; padding: 4px; background: var(--ground); border-radius: 999px; border: 1px solid var(--line); max-width: 100%; scrollbar-width: none; }
 .tab { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: transparent; color: var(--muted); font: 700 .95rem var(--body); cursor: pointer; }
-.tab[aria-selected="true"] { background: var(--amber); color: var(--amber-ink); }
+.tab[aria-selected="true"] { background: var(--gold); color: var(--gold-ink); }
 .search { flex: 1 1 220px; min-width: 0; position: relative; }
 .search input { width: 100%; min-height: 48px; padding: 0 1rem 0 2.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: 500 1rem var(--body); }
 .search svg { position: absolute; left: .9rem; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); }
-.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: .8rem; }
-.item { display: grid; grid-template-columns: 84px 1fr; gap: .9rem; align-items: center; padding: .7rem; border-radius: var(--r); background: var(--ground); border: 1px solid var(--line); cursor: pointer; text-align: left; color: inherit; font: inherit; width: 100%; transition: border-color .2s, transform .2s; }
-.item:hover { border-color: var(--amber); transform: translateY(-2px); }
-.item .thumb { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--surface); display: grid; place-items: center; font-family: var(--display); font-size: 2rem; color: var(--line); }
+.group { margin-top: 2rem; }
+.group:first-child { margin-top: .5rem; }
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; padding-bottom: .6rem; margin-bottom: .9rem; border-bottom: 1px solid var(--line); }
+.group-head h3 { font-size: 2rem; font-weight: 800; text-transform: uppercase; color: var(--gold); }
+.group-head p { margin: 0; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: .7rem; }
+.item { display: grid; grid-template-columns: 1fr; gap: .9rem; align-items: center; padding: .85rem 1rem; border-radius: var(--r); background: var(--ground); border: 1px solid var(--line); text-align: left; color: inherit; font: inherit; width: 100%; transition: border-color .2s, transform .2s; }
+.item.has-photo { grid-template-columns: 84px 1fr; padding: .7rem; cursor: pointer; }
+.item.has-photo:hover { border-color: var(--gold); transform: translateY(-2px); }
+.item .thumb { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; }
 .item .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .item:hover .thumb img { transform: scale(1.12); }
 .item .body { min-width: 0; }
 .item .row { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; }
-.item h3 { font-family: var(--body); font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
-.item p { margin: .2rem 0 .35rem; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.item h4 { margin: 0; font-family: var(--display); font-size: 1.35rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
+.item .price { color: var(--gold); }
+.item .price.ask { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.item p { margin: .3rem 0 .35rem; color: var(--muted); font-family: var(--mono); font-size: .8rem; line-height: 1.45; }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; }
-.tag { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .12rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.tag.nuevo { border-color: var(--amber); color: var(--amber); }
-.tag.picante, .tag.top { border-color: var(--berry); color: var(--berry); }
+.tag { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .12rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.firma { border-color: var(--gold); color: var(--gold); }
+.tag.picante { border-color: var(--spice); color: var(--spice); }
+.tag.veggie { border-color: var(--leaf); color: var(--leaf); }
 .empty { color: var(--muted); padding: 2rem 0; }
 
-/* Ficha del plato / trago */
 dialog { border: 0; padding: 0; border-radius: 18px; background: var(--surface); color: var(--text); width: min(92vw, 520px); max-height: 90vh; overflow: auto; }
-dialog::backdrop { background: rgba(8,5,4,.75); backdrop-filter: blur(4px); }
+dialog::backdrop { background: rgba(5,8,12,.78); backdrop-filter: blur(4px); }
 dialog[open] { animation: pop .35s cubic-bezier(.2,.8,.3,1.2); }
 @keyframes pop { from { transform: scale(.92); opacity: .4; } }
 dialog .ph { aspect-ratio: 4/3; overflow: hidden; background: var(--ground); }
 dialog .ph img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 8s ease-out forwards; }
 dialog .in { padding: 1.3rem 1.3rem 1.5rem; display: grid; gap: .7rem; }
 dialog h3 { font-size: 2.4rem; text-transform: uppercase; }
-dialog p { margin: 0; color: var(--muted); }
-.close { position: absolute; top: .7rem; right: .7rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(21,16,15,.8); color: var(--text); font-size: 1.4rem; cursor: pointer; }
+dialog p { margin: 0; color: var(--muted); font-family: var(--mono); font-size: .9rem; }
+.close { position: absolute; top: .7rem; right: .7rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(13,21,30,.82); color: var(--text); font-size: 1.4rem; cursor: pointer; }
 
 /* ---------- Juego ---------- */
 .game { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; }
 @media (max-width: 820px) { .game { grid-template-columns: 1fr; } }
 .game p { color: var(--muted); max-width: 46ch; }
 .boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; perspective: 700px; }
-.box { aspect-ratio: 1; max-width: 100%; border-radius: 10px; background: linear-gradient(145deg, #a0632c, #6e3f17); box-shadow: inset 0 -6px 0 rgba(0,0,0,.3); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(1.4rem, 4vw, 2.2rem); color: #fbe3c0; border: 0; cursor: pointer; transition: transform .5s; transform-style: preserve-3d; }
-.box.open { transform: rotateY(180deg); background: var(--amber); color: var(--amber-ink); }
+.box { aspect-ratio: 1; max-width: 100%; border-radius: 10px; background: linear-gradient(145deg, #a0632c, #6e3f17); box-shadow: inset 0 -6px 0 rgba(0,0,0,.3); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(1.4rem, 4vw, 2.2rem); color: #fbe3c0; border: 0; cursor: pointer; transition: transform .5s; }
+.box.open { transform: rotateY(180deg); background: var(--gold); color: var(--gold-ink); }
 .box.open span { transform: rotateY(180deg); font-size: .9rem; font-family: var(--body); text-align: center; padding: 4px; line-height: 1.15; }
-.game .note { font-size: .85rem; color: var(--muted); }
+.game .note { font-size: .9rem; }
 
-/* ---------- Galería con parallax ---------- */
+/* ---------- Galería ---------- */
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; gap: .7rem; }
-.gallery figure { margin: 0; overflow: hidden; border-radius: var(--r); position: relative; }
+.gallery figure { margin: 0; overflow: hidden; border-radius: var(--r); }
 .gallery figure img { width: 100%; height: 125%; object-fit: cover; }
 .gallery .tall { grid-row: span 2; }
 .gallery .wide { grid-column: span 2; }
@@ -157,26 +174,30 @@ dialog p { margin: 0; color: var(--muted); }
   .gallery figure img { animation: drift linear both; animation-timeline: view(); }
   @keyframes drift { from { transform: translateY(-12%); } to { transform: translateY(0); } }
   .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-  @keyframes rise { from { transform: translateY(40px); } to { transform: none; } }
+  @keyframes rise { from { transform: translateY(14px); } to { transform: none; } }
 }
 
-/* ---------- Info / contacto ---------- */
+/* ---------- Contacto ---------- */
 .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 @media (max-width: 820px) { .info { grid-template-columns: 1fr; } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 1.4rem; display: grid; gap: .8rem; align-content: start; }
+.frontis-card { margin: -1.4rem -1.4rem .2rem; aspect-ratio: 4 / 3; max-width: none; overflow: hidden; border-radius: var(--r) var(--r) 0 0; }
+.frontis-card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
 .card h3 { font-size: 1.8rem; text-transform: uppercase; }
 .hours { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; font-variant-numeric: tabular-nums; }
 .hours dt { color: var(--muted); }
 .hours dd { margin: 0; text-align: right; }
-.hours .today { color: var(--amber); font-weight: 700; }
+.hours .today { color: var(--gold); font-weight: 700; }
 .card p { margin: 0; color: var(--muted); }
-.copy { font: inherit; font-size: .85rem; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: .3rem .8rem; cursor: pointer; justify-self: start; }
-footer { border-top: 1px solid var(--line); padding-block: 2rem calc(2rem + 70px); color: var(--muted); font-size: .9rem; }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+.card .strong { color: var(--text); font-weight: 700; word-break: break-all; }
+.copy { font: inherit; font-size: .85rem; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: .35rem .85rem; cursor: pointer; justify-self: start; min-height: 36px; }
+footer { border-top: 1px solid var(--line); padding-block: 2rem calc(2rem + 70px); color: var(--muted); font-size: .85rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1.5rem; }
 
-/* Botón flotante WhatsApp */
-.wa { position: fixed; z-index: 55; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: bob 3s ease-in-out infinite; }
-.wa svg { width: 32px; height: 32px; }
+.float { position: fixed; z-index: 55; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: bob 3s ease-in-out infinite; }
+.float.wa { background: #25d366; }
+.float.ig { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.float svg { width: 30px; height: 30px; }
 @keyframes bob { 50% { transform: translateY(-5px); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -187,48 +208,54 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></g></symbol>
+</svg>
+
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#inicio" data-nombre>La <span>Caja</span></a>
+    <a class="logo" href="#inicio"><b>CLUB <span>URMENETA</span></b><small>LOUNGEBAR &amp; RESTAURANT</small></a>
     <nav class="links" aria-label="Secciones">
       <a href="#destacados">Destacados</a>
       <a href="#carta">Carta</a>
       <a href="#juego">Juego</a>
       <a href="#visitanos">Visítanos</a>
     </nav>
-    <a class="btn btn-amber" data-wa href="#" target="_blank" rel="noopener">Reservar</a>
+    <a class="btn btn-gold" data-reservar href="#" target="_blank" rel="noopener">Reservar</a>
   </div>
 </header>
 
 <main id="inicio">
   <section class="hero" aria-label="Portada" style="padding-block:0">
     <div class="hero-slides" aria-hidden="true">
-      <img src="img/barra.jpg" alt="" class="on">
-      <img src="img/bartender.jpg" alt="">
-      <img src="img/tragos-trio.jpg" alt="">
+      <img src="img/frontis.jpg" alt="" class="on frontis" onerror="this.remove(); document.querySelector('.hero-slides img')?.classList.add('on')">
+      <img src="img/barra.jpg" alt="">
+      <img src="img/rolls-salmon.jpg" alt="">
       <img src="img/burger.jpg" alt="">
+      <img src="img/bartender.jpg" alt="">
+      <img src="img/ceviche.jpg" alt="">
     </div>
     <div class="wrap">
-      <span class="status" id="status"><i></i><span>Revisando horario…</span></span>
-      <h1>Tragos, picoteo <em>y buena noche</em></h1>
-      <p class="lead">Coctelería de autor, schop bien helado y comida para compartir. Los jueves, Choque de Cajas en pantalla gigante.</p>
+      <span class="status" id="status"><i></i><span></span></span>
+      <p class="kicker">LIMACHE</p>
+      <h1>Club Urmeneta<span>Lounge bar &amp; restaurant</span></h1>
+      <p class="lead">Sushi y rolls, hamburguesas angus, ceviches y tablas para compartir con los amigos.</p>
       <div class="ctas">
-        <a class="btn btn-amber" href="#carta">Ver la carta</a>
-        <a class="btn btn-ghost" data-wa href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
-          Reservar por WhatsApp</a>
+        <a class="btn btn-gold" href="#carta">Ver la carta</a>
+        <a class="btn btn-ghost" data-reservar href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg><span data-reservar-txt>Reservar</span></a>
       </div>
     </div>
   </section>
 
-  <div class="ticker" aria-label="Promociones">
+  <div class="ticker" aria-label="Lo que encuentras en Club Urmeneta">
     <div class="ticker-track" id="ticker"></div>
   </div>
 
   <section id="destacados">
     <div class="wrap">
       <div class="sec-head rise">
-        <div><p class="eyebrow">Lo que más se pide</p><h2>Destacados</h2></div>
+        <div><p class="eyebrow">Los favoritos de la casa</p><h2>Destacados</h2></div>
         <p>Desliza para ver más. Toca una foto para ver el detalle.</p>
       </div>
       <div class="rail" id="rail"></div>
@@ -238,26 +265,26 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <section id="carta">
     <div class="wrap">
       <div class="sec-head rise">
-        <div><p class="eyebrow">Carta completa</p><h2>La carta</h2></div>
-        <p>Precios con IVA incluido. Pregunta por opciones sin gluten y sin alcohol.</p>
+        <div><p class="eyebrow">Carta de comida</p><h2>La carta</h2></div>
+        <p>Hamburguesas y sandwiches vienen con papas fritas y salsa de la casa.</p>
       </div>
       <div class="tools">
         <div class="tabs" role="tablist" id="tabs" aria-label="Categorías"></div>
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="Buscar: pisco, burger, vegetariano…" aria-label="Buscar en la carta">
+          <input id="q" type="search" placeholder="Buscar: salmón, palta, veggie…" aria-label="Buscar en la carta">
         </label>
       </div>
-      <div class="menu" id="menu" aria-live="polite"></div>
+      <div id="menu" aria-live="polite"></div>
     </div>
   </section>
 
   <section id="juego">
     <div class="wrap game">
       <div class="rise">
-        <p class="eyebrow">Todos los jueves · 22:00</p>
+        <p class="eyebrow">El juego de la casa</p>
         <h2>Choque de Cajas</h2>
-        <p>El juego del local en pantalla gigante. Elige una caja y gana premios para tu mesa: schops, tablas o un shot de la casa. Pruébalo aquí abajo.</p>
+        <p>Se juega en la pantalla del local. Elige una caja y gana premios para tu mesa. Prueba la demo aquí abajo.</p>
         <p class="note" id="gameNote">Toca una caja para abrirla.</p>
       </div>
       <div class="boxes" id="boxes" aria-label="Demo del juego"></div>
@@ -268,14 +295,14 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <div class="wrap">
       <div class="sec-head rise">
         <div><p class="eyebrow">El ambiente</p><h2>Así se vive</h2></div>
-        <p>Síguenos en Instagram para ver las fotos de cada noche.</p>
+        <p>Más fotos de cada noche en nuestro Instagram.</p>
       </div>
       <div class="gallery">
         <figure class="tall wide"><img src="img/barra.jpg" alt="La barra iluminada de noche" loading="lazy"></figure>
         <figure><img src="img/whisky.jpg" alt="Whisky servido con hielo" loading="lazy"></figure>
-        <figure class="tall"><img src="img/papas.jpg" alt="Papas fritas con queso" loading="lazy"></figure>
-        <figure><img src="img/schop.jpg" alt="Schop sirviéndose desde la llave" loading="lazy"></figure>
-        <figure class="wide"><img src="img/brochetas.jpg" alt="Brochetas a la parrilla" loading="lazy"></figure>
+        <figure class="tall"><img src="img/tabla-sushi.jpg" alt="Tabla de sushi" loading="lazy"></figure>
+        <figure><img src="img/gyosas.jpg" alt="Gyosas" loading="lazy"></figure>
+        <figure class="wide"><img src="img/tragos-trio.jpg" alt="Tres cócteles en la barra" loading="lazy"></figure>
         <figure class="wide"><img src="img/bartender.jpg" alt="Bartender preparando un trago" loading="lazy"></figure>
       </div>
     </div>
@@ -290,17 +317,18 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
           <dl class="hours" id="hours"></dl>
         </div>
         <div class="card">
+          <figure class="frontis-card"><img src="img/frontis.jpg" alt="Frontis de Club Urmeneta de noche, con el letrero iluminado" loading="lazy" onerror="this.parentNode.remove()"></figure>
           <h3>Dónde</h3>
           <p id="direccion"></p>
           <a class="btn btn-ghost" id="mapa" href="#" target="_blank" rel="noopener">Cómo llegar</a>
         </div>
         <div class="card">
           <h3>Reservas</h3>
-          <p>Mesas para grupos, cumpleaños y after office. Escríbenos y te confirmamos al tiro.</p>
-          <p><strong id="fono" style="color:var(--text)"></strong></p>
-          <button class="copy" id="copyFono" type="button">Copiar número</button>
-          <a class="btn btn-amber" data-wa href="#" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="btn btn-ghost" id="ig" href="#" target="_blank" rel="noopener">Instagram</a>
+          <p>Mesas para grupos, cumpleaños y after office.</p>
+          <p class="strong" id="email"></p>
+          <button class="copy" id="copyEmail" type="button">Copiar correo</button>
+          <a class="btn btn-gold" id="ig" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg><span id="igTxt"></span></a>
+          <a class="btn btn-ghost" id="waBtn" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
         </div>
       </div>
     </div>
@@ -309,14 +337,12 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 
 <footer>
   <div class="wrap">
-    <span data-nombre-texto>La Caja Restobar</span>
-    <span>Bebe con moderación. Venta de alcohol solo a mayores de 18 años.</span>
+    <span>Club Urmeneta · Loungebar &amp; Restaurant · Limache</span>
+    <span>Fotos referenciales. Venta de alcohol solo a mayores de 18 años.</span>
   </div>
 </footer>
 
-<a class="wa" data-wa href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
-</a>
+<a class="float ig" id="float" href="#" target="_blank" rel="noopener" aria-label="Escríbenos"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
 
 <dialog id="ficha">
   <button class="close" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -325,146 +351,287 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <div class="tags" id="fTags"></div>
     <h3 id="fNom"></h3>
     <p id="fDesc"></p>
-    <div class="ctas"><span class="price btn btn-amber" id="fPrecio" style="cursor:default"></span></div>
+    <div><span class="btn btn-gold price" id="fPrecio" style="cursor:default"></span></div>
   </div>
 </dialog>
 
 <script>
 /* =====================================================================
-   EDITA AQUÍ: datos del local. Cambia textos, precios y fotos sin tocar
-   el resto del código. Para una foto nueva, súbela a la carpeta img/
-   y pon su nombre en "foto".
+   EDITA AQUÍ: datos del local.
+   - Deja whatsapp vacío ("") y los botones llevan a Instagram.
+   - horario: null muestra "por confirmar". Para publicarlo usa el formato
+     { 0: null, 1: [18, 24], ... } (0 = domingo; 25 = 01:00, 26 = 02:00).
    ===================================================================== */
 const LOCAL = {
-  nombre: "La Caja Restobar",
-  whatsapp: "56900000000",            // número con código de país, sin + ni espacios
-  fonoVisible: "+56 9 0000 0000",
-  direccion: "Av. Ejemplo 1234, Tu Ciudad",
-  instagram: "https://instagram.com/",
-  // Horario por día (0 = domingo). Hora de cierre después de medianoche: usa 25 = 01:00, 26 = 02:00.
-  horario: { 0: null, 1: [18, 24], 2: [18, 24], 3: [18, 25], 4: [18, 26], 5: [18, 27], 6: [13, 27] },
-  promos: ["Happy hour 18:00 a 21:00", "2x1 en schop los martes", "Jueves de Choque de Cajas", "Cumpleañero gratis con mesa de 6", "Tablas para compartir"]
+  nombre: "Club Urmeneta",
+  instagram: "clubURMENETA",
+  email: "clubURMENETALIMACHE@gmail.com",
+  whatsapp: "",
+  direccion: "Limache, Región de Valparaíso",
+  mapa: "Club Urmeneta Limache",
+  horario: null,
+  cinta: ["Sushi & rolls", "Hamburguesas angus", "Ceviches", "Tablas para compartir", "Papas mechada", "Lounge bar en Limache"]
 };
 
+/* =====================================================================
+   CARTA. Cada grupo: cat (pestaña), sub (título), nota (opcional), items.
+   Item: [nombre, precio, descripción, { foto, tags, destacado }]
+   precio null = "Consultar".
+   Tags: "firma", "picante", "veggie".
+   ===================================================================== */
 const CARTA = [
-  { cat: "Tragos", nom: "Mora Sour", desc: "Pisco, mora, limón de pica y un toque de romero.", precio: 6490, foto: "mora-sour.jpg", tags: ["top"], destacado: true },
-  { cat: "Tragos", nom: "Old Fashioned Ahumado", desc: "Bourbon, amargo de naranja y humo de canela.", precio: 7990, foto: "old-fashioned.jpg", tags: ["nuevo"], destacado: true },
-  { cat: "Tragos", nom: "Trío de la casa", desc: "Mojito, maracuyá sour y frambuesa spritz para probar los tres.", precio: 12990, foto: "tragos-trio.jpg", tags: ["para compartir"], destacado: true },
-  { cat: "Tragos", nom: "Whisky on the rocks", desc: "Whisky escocés 12 años con hielo esférico.", precio: 8490, foto: "whisky.jpg", tags: [] },
-  { cat: "Tragos", nom: "Mojito sin alcohol", desc: "Menta, limón, azúcar rubia y soda.", precio: 3990, foto: "", tags: ["sin alcohol"] },
-  { cat: "Cervezas", nom: "Schop 500 cc", desc: "Rubia o roja, recién tirada.", precio: 3990, foto: "schop.jpg", tags: ["top"], destacado: true },
-  { cat: "Cervezas", nom: "Torre 2,5 L", desc: "Para la mesa, con canastito de maní.", precio: 16990, foto: "", tags: ["para compartir"] },
-  { cat: "Cervezas", nom: "Artesanal del mes", desc: "Pregunta qué cervecería local tenemos esta vez.", precio: 4990, foto: "", tags: ["nuevo"] },
-  { cat: "Para picar", nom: "Alitas BBQ", desc: "12 alitas glaseadas con salsa de la casa y dip de queso azul.", precio: 9490, foto: "alitas.jpg", tags: ["picante"], destacado: true },
-  { cat: "Para picar", nom: "Papas cheddar", desc: "Papas rústicas con cheddar fundido, tocino y cebollín.", precio: 6990, foto: "papas.jpg", tags: ["para compartir"] },
-  { cat: "Para picar", nom: "Brochetas mixtas", desc: "Pollo y cerdo marinados a la parrilla, con pebre.", precio: 8990, foto: "brochetas.jpg", tags: [] },
-  { cat: "Fondos", nom: "Burger Doble Choque", desc: "Doble carne smash, cheddar, tomate, lechuga y salsa secreta.", precio: 10990, foto: "burger.jpg", tags: ["top"], destacado: true },
-  { cat: "Fondos", nom: "Pizza de la casa", desc: "Masa madre, mozzarella, pepperoni y orégano fresco.", precio: 11990, foto: "pizza.jpg", tags: [] },
-  { cat: "Fondos", nom: "Burger veggie", desc: "Medallón de garbanzos, palta, tomate y mayo de ajo.", precio: 9490, foto: "", tags: ["vegetariano"] }
+  { cat: "Hamburguesas", sub: "Angus", nota: "Con papas fritas y salsa de la casa", items: [
+    ["Clásica", 8990, "Pan brioche, cheddar, cebolla morada, tomate, lechuga, pepinillos y mayonesa.", { foto: "burger-clasica.jpg" }],
+    ["Italiana", 8990, "Pan brioche, tomate, palta y mayonesa."],
+    ["Italiana Cheese", 8990, "Pan brioche, cheddar, tomate, palta y mayonesa."],
+    ["El Cuarto", 8490, "Pan brioche, doble cheddar, kétchup, mostaza de la casa y pepinillos."],
+    ["Champi Cheese", 8990, "Pan brioche, champiñones, queso mantecoso y cebolla caramelizada."],
+    ["Rodeo", 8990, "Pan brioche, aros de cebolla, tocino, cheddar y salsa BBQ."],
+    ["Club Urmeneta", 9490, "Pan brioche, tocino crocante, queso azul, champiñones y cebolla caramelizada.", { foto: "burger.jpg", tags: ["firma"], destacado: true }],
+    ["Hamburguesa extra", 2500, "Agrega otra carne a tu hamburguesa."]
+  ]},
+  { cat: "Hamburguesas", sub: "Chicken", nota: "Con papas fritas y salsa de la casa", items: [
+    ["Clásica", 8990, "Pan brioche, cheddar, cebolla morada, tomate, lechuga, pepinillo y mayonesa."],
+    ["Italiana", 8490, "Pan brioche, tomate, palta y mayonesa."],
+    ["King Coleslaw", 8990, "Pan brioche, cheddar, coleslaw, tomate, palta y mayonesa."]
+  ]},
+  { cat: "Hamburguesas", sub: "Plant based & quinoa espinaca", nota: "Con papas fritas y salsa de la casa", items: [
+    ["Clásica", 8990, "Pan brioche, cheddar, cebolla morada, tomate, lechuga, pepinillo y mayonesa.", { tags: ["veggie"] }],
+    ["Italiana", 8990, "Pan brioche, tomate, palta y mayonesa.", { tags: ["veggie"] }],
+    ["Champi Cheese", 9490, "Pan brioche, champiñones, plant based, queso mantecoso y cebolla caramelizada.", { tags: ["veggie"] }],
+    ["Pulled Mushroom BBQ", 9490, "Pan brioche, champiñones, berenjenas deshilachadas, salsa BBQ, repollo morado encurtido y mostaza de la casa.", { tags: ["veggie"] }]
+  ]},
+  { cat: "Sandwiches", sub: "Lomo o pollo", nota: "Con papas fritas y salsa de la casa", items: [
+    ["Italiano", 9490, "Pan frica, tomate, palta y mayonesa."],
+    ["Chacarero", 8990, "Pan frica, tomate, ají verde y mayonesa."],
+    ["Luco", 8990, "Pan frica y queso mantecoso."],
+    ["Marino", 9990, "Pan frica, filete de reineta apanada, tomate, cebolla morada y mayonesa."]
+  ]},
+  { cat: "Para compartir", sub: "Papas fritas o rústicas", items: [
+    ["Papas fritas", 8490, "Tradicionales o rústicas."],
+    ["Veggie", 14990, "Queso cheddar, champiñones y cebollín.", { tags: ["veggie"] }],
+    ["Bacon", 15990, "Tocino, cheddar y salsa de la casa."],
+    ["Mechada", 17990, "Carne mechada, queso mantecoso y salsa de la casa.", { foto: "papas.jpg", destacado: true }],
+    ["Saltadas", 24990, "Lomo o pollo saltado y salsa de la casa."],
+    ["Pichanga Sureña", 16990, "Pichanga, tomate y palta fresca."],
+    ["Bravas", 12990, "Papas rústicas con aceite de ajo y merkén.", { tags: ["picante"] }]
+  ]},
+  { cat: "Para compartir", sub: "Tablas", items: [
+    ["Fría", 22990, "Jamón y quesos, mix de frutos secos, trilogía de aceitunas y frutas de la estación."],
+    ["Mix de Quesadillas", 17990, "Quesadilla de camarón al ajillo, champiñones, vegetales asados y mechada."],
+    ["Del Mar", 24990, "Ceviche mixto, brocheta de camarón apanado, calugas de pescado, ostiones parmesano y salsa de la casa.", { tags: ["firma"] }],
+    ["De Tierra", 20990, "Salteado de lomo y champiñones, chorizo ahumado, chicken tenders y pebre."]
+  ]},
+  { cat: "Para compartir", sub: "Ceviches", items: [
+    ["Ceviche Clásico", 12990, "Atún o salmón fresco con cebolla morada, pimentón, cilantro, leche de tigre y palta."],
+    ["Ceviche Mixto", 14990, "Atún, salmón, camarón y pulpo con cebolla morada, pimentón, cilantro, leche de tigre y palta.", { foto: "ceviche.jpg", destacado: true }]
+  ]},
+  { cat: "Sushi", sub: "Tablas", nota: "Detalle completo y precios por confirmar", items: [
+    ["Tabla 15 piezas", null, "Roll envuelto en sésamo y roll furay."],
+    ["Tabla 20 piezas", null, "Roll envuelto en sésamo y hosomaki."],
+    ["Tabla 32 piezas", null, "Rolls furay, bolitas crispy y gyosas."],
+    ["Tabla 42 piezas", null, "Roll envuelto en palta, roll furay acevichado, futomaki y roll envuelto en queso.", { foto: "tabla-sushi.jpg", destacado: true }]
+  ]},
+  { cat: "Sushi", sub: "California", items: [
+    ["California Roll", 5990, "Salmón, queso crema y palta."],
+    ["Tropical", 4990, "Piña, palta y queso crema.", { tags: ["veggie"] }],
+    ["Crunchy", 5990, "Camarón furay, queso crema y palta."],
+    ["Acevichado", 7990, "Pulpo, cebolla morada, palta y salsa acevichada."],
+    ["Chicken", 4990, "Pollo, queso y pimentón."],
+    ["Mango", 6990, "Atún y cebollín con topping de mango."],
+    ["Dragon", 5990, "Salmón, queso crema y cebollín."]
+  ]},
+  { cat: "Sushi", sub: "Sake", items: [
+    ["Sake Roll", 7990, "Camarón, queso crema, cebollín y salsa acevichada.", { foto: "rolls-salmon.jpg", destacado: true }],
+    ["Hot", 8960, "Palta, queso crema y pepino envuelto en salmón furay."],
+    ["Beach", 11990, "Atún, palta y cebolla morada, con topping acevichado."],
+    ["Volcano", 11690, "Salmón fresco, queso crema y camarón, con topping de atún spicy flameado.", { foto: "roll-atun.jpg", tags: ["picante", "firma"], destacado: true }],
+    ["Crab", 10990, "Camarón, palta y cebollín envuelto en salmón, cubierto de gratín de jaiba."],
+    ["Tropical Sake", 8960, "Camarón, pepino y pimentón cubierto de mango y masago."],
+    ["Garlic", 6990, "Palta, queso crema y cebollín, bañado en salsa alioli."]
+  ]},
+  { cat: "Sushi", sub: "Furay", items: [
+    ["Furay Clásico", 4990, "Pollo, queso crema y cebollín."],
+    ["Ebi", 4990, "Camarón, queso crema y palta."],
+    ["Sake", 5990, "Salmón, queso crema y palta."],
+    ["Maguro", 5990, "Atún, queso crema y cebollín."],
+    ["Meat", 5990, "Carne mechada, pimentón y cebollín."]
+  ]},
+  { cat: "Sushi", sub: "Avocado", items: [
+    ["Avocado Roll", 6990, "Salmón, queso crema y pepino."],
+    ["Rainbow", 7990, "Camarón, queso crema y zanahoria, envuelto en palta y mango."],
+    ["Green Dragon", 6990, "Camarón furay, queso crema y zanahoria."],
+    ["Tropical", 6990, "Queso crema, salmón y piña."],
+    ["California", 6990, "Salmón, pepino y queso crema."],
+    ["Veggie 1", 5990, "Palmito, queso crema y cebollín.", { tags: ["veggie"] }],
+    ["Veggie 2", 5990, "Palmito, zanahoria y pepino.", { tags: ["veggie"] }],
+    ["Sake", 6990, "Salmón, queso crema y cebollín."]
+  ]},
+  { cat: "Sushi", sub: "Cheese", items: [
+    ["Philadelphia", 6990, "Salmón y pepino."],
+    ["Doble Queso", 7990, "Camarón, ciboulette, palta y queso cheddar."],
+    ["Crab", 7990, "Jaiba, queso cheddar y palta."],
+    ["Crunchy Onion", 6990, "Salmón y cebolla frita."],
+    ["Maguro", 6990, "Atún, cebollín y pimentón."],
+    ["Crazy Mango", 7990, "Camarón, palta y cebollín con topping de mango con toques picantes.", { tags: ["picante"] }],
+    ["Crunchy Garlic", 7990, "Camarón furay, palta y ciboulette con topping alioli."]
+  ]},
+  { cat: "Sushi", sub: "Gohan", nota: "Base de arroz, queso philadelphia, palta y cebollín", items: [
+    ["Ebi", 6990, "Camarón."],
+    ["Sake", 7990, "Salmón."],
+    ["Maguro", 7990, "Atún."],
+    ["Tako", 7990, "Pulpo."]
+  ]},
+  { cat: "Sushi", sub: "Rolls especiales", nota: "Detalle completo y precios por confirmar", items: [
+    ["Baby Spicy", null, "Hosomaki relleno de atún con toque ahumado.", { tags: ["picante"] }],
+    ["Crunchy Roll", null, "Futomaki furay relleno con queso philadelphia."],
+    ["Sake Crunch", null, "Roll relleno de gratín, envuelto en salmón furay."],
+    ["Meat Roll", null, "Roll furay relleno de carne y queso cheddar."],
+    ["Peanut Cheese", null, "Roll relleno de pollo y queso philadelphia."],
+    ["Sake Grill", null, "Roll relleno de camarón envuelto en salmón."],
+    ["California Roll", null, "Roll california con acevichado de salmón."],
+    ["Light Roll", null, "Roll sin arroz, envuelto en salmón."],
+    ["Tako Roll", null, "Roll relleno de pulpo."]
+  ]},
+  { cat: "Cocina japonesa", sub: "Entradas calientes", items: [
+    ["Ebi Furay", 4380, "Camarones fritos servidos con salsa tonkatsu."],
+    ["Sake Furay", 4380, "Cortes de salmón fritos servidos con salsa tonkatsu."],
+    ["Tako Furay", 4380, "Pulpo frito acompañado de salsa tonkatsu."],
+    ["Maguro Furay", 4380, "Cortes de atún fritos con salsa tonkatsu."],
+    ["Bocados Crispy", 2990, "Bolitas de arroz rellenas de queso y cebollín fritas, con salsa de soya."],
+    ["Gyosas", 2990, "Pollo, camarón o cerdo, cocidas al vapor, salteadas y con salsa de la casa.", { foto: "gyosas.jpg" }]
+  ]},
+  { cat: "Cocina japonesa", sub: "Especiales de la casa", items: [
+    ["Meat Bowl", 6990, "Gohan con carne macerada en soya y ajo."],
+    ["Sake Teriyaki", 12990, "Corte generoso de salmón a la plancha, terminado con salsa teriyaki y acompañado de arroz gohan."],
+    ["Sakana Tataki", 12990, "Atún y salmón acompañados de pulpo y camarón, aderezados con cebollín, salsa de soya y ajonjolí."],
+    ["Maguro Tataki", 14990, "Trozo de atún sellado y cortado en láminas, bañado en salsa ponzu y cubierto de jengibre y ciboulette.", { foto: "tataki.jpg", tags: ["firma"], destacado: true }]
+  ]}
 ];
 /* ===================================================================== */
 
 const $ = s => document.querySelector(s);
-const peso = n => "$" + n.toLocaleString("es-CL");
-const waUrl = "https://wa.me/" + LOCAL.whatsapp + "?text=" + encodeURIComponent("Hola! Quiero reservar una mesa en " + LOCAL.nombre);
+const peso = n => n == null ? "Consultar" : "$" + n.toLocaleString("es-CL");
+const igUrl = "https://instagram.com/" + LOCAL.instagram;
+const igDm = "https://ig.me/m/" + LOCAL.instagram;
+const waUrl = LOCAL.whatsapp ? "https://wa.me/" + LOCAL.whatsapp + "?text=" + encodeURIComponent("Hola! Quiero reservar una mesa en " + LOCAL.nombre) : "";
+const reservar = waUrl || igDm;
 
-// Datos generales
-document.querySelectorAll("[data-wa]").forEach(a => a.href = waUrl);
-$("[data-nombre-texto]").textContent = LOCAL.nombre;
+// Contacto
+document.querySelectorAll("[data-reservar]").forEach(a => a.href = reservar);
+$("[data-reservar-txt]").textContent = waUrl ? "Reservar por WhatsApp" : "Reservar por Instagram";
+$("[data-reservar] svg use") && document.querySelectorAll("[data-reservar] use").forEach(u => u.setAttribute("href", waUrl ? "#i-wa" : "#i-ig"));
 $("#direccion").textContent = LOCAL.direccion;
-$("#mapa").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(LOCAL.direccion);
-$("#fono").textContent = LOCAL.fonoVisible;
-$("#ig").href = LOCAL.instagram;
-$("#copyFono").addEventListener("click", e => {
+$("#mapa").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(LOCAL.mapa);
+$("#email").textContent = LOCAL.email;
+$("#ig").href = igUrl; $("#igTxt").textContent = "@" + LOCAL.instagram;
+if (waUrl) $("#waBtn").href = waUrl; else $("#waBtn").setAttribute("data-hide", "");
+const fl = $("#float");
+fl.href = reservar;
+if (waUrl) { fl.className = "float wa"; fl.querySelector("use").setAttribute("href", "#i-wa"); }
+$("#copyEmail").addEventListener("click", e => {
   const b = e.currentTarget;
-  const ok = () => { b.textContent = "Número copiado"; setTimeout(() => b.textContent = "Copiar número", 1800); };
-  navigator.clipboard?.writeText(LOCAL.fonoVisible).then(ok).catch(() => { getSelection().selectAllChildren($("#fono")); });
+  const ok = () => { b.textContent = "Correo copiado"; setTimeout(() => b.textContent = "Copiar correo", 1800); };
+  const fallback = () => getSelection().selectAllChildren($("#email"));
+  try { navigator.clipboard.writeText(LOCAL.email).then(ok, fallback); } catch { fallback(); }
 });
 
-// Cinta de promos (se duplica para que el loop sea continuo)
-$("#ticker").innerHTML = [...LOCAL.promos, ...LOCAL.promos].map(p => `<span>${p}</span>`).join("");
+// Cinta
+$("#ticker").innerHTML = [...LOCAL.cinta, ...LOCAL.cinta].map(p => `<span>${p}</span>`).join("");
 
-// Horario y estado abierto / cerrado
+// Horario y estado
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const hh = h => String(h % 24).padStart(2, "0") + ":00";
-const now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
-$("#hours").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => {
-  const r = LOCAL.horario[i], cls = i === d ? ' class="today"' : "";
-  return `<dt${cls}>${DIAS[i]}</dt><dd${cls}>${r ? hh(r[0]) + " – " + hh(r[1]) : "Cerrado"}</dd>`;
-}).join("");
-(function estado() {
+const hh = h => String(Math.floor(h) % 24).padStart(2, "0") + ":" + String(Math.round(h % 1 * 60)).padStart(2, "0");
+if (!LOCAL.horario) {
+  $("#hours").innerHTML = `<dt>Horario</dt><dd>Por confirmar</dd>`;
+  $("#status").setAttribute("data-hide", "");
+} else {
+  const now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
+  $("#hours").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => {
+    const r = LOCAL.horario[i], cls = i === d ? ' class="today"' : "";
+    return `<dt${cls}>${DIAS[i]}</dt><dd${cls}>${r ? hh(r[0]) + " – " + hh(r[1]) : "Cerrado"}</dd>`;
+  }).join("");
   const hoy = LOCAL.horario[d], ayer = LOCAL.horario[(d + 6) % 7];
-  let abierto = false, hasta = 0;
-  if (hoy && h >= hoy[0] && h < hoy[1]) { abierto = true; hasta = hoy[1]; }
-  else if (ayer && ayer[1] > 24 && h < ayer[1] - 24) { abierto = true; hasta = ayer[1]; }
+  let hasta = 0;
+  if (hoy && h >= hoy[0] && h < hoy[1]) hasta = hoy[1];
+  else if (ayer && ayer[1] > 24 && h < ayer[1] - 24) hasta = ayer[1];
   const el = $("#status");
-  if (abierto) el.lastElementChild.textContent = "Abierto ahora · hasta las " + hh(hasta);
+  if (hasta) el.lastElementChild.textContent = "Abierto ahora · hasta las " + hh(hasta);
   else { el.classList.add("closed"); el.lastElementChild.textContent = hoy && h < hoy[0] ? "Abrimos hoy a las " + hh(hoy[0]) : "Cerrado ahora"; }
-})();
+}
 
-// Hero: fotos que se van cambiando con zoom lento
-const slides = document.querySelectorAll(".hero-slides img");
+// Hero: fotos que se cambian con zoom lento
 let si = 0;
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
+  const slides = document.querySelectorAll(".hero-slides img");
+  si = Math.min(si, slides.length - 1);
   slides[si].classList.remove("on");
   si = (si + 1) % slides.length;
   slides[si].style.animation = "none"; void slides[si].offsetWidth; slides[si].style.animation = "";
   slides[si].classList.add("on");
 }, 6000);
 
-// Ficha de producto
+// Lista plana de productos
+const ITEMS = CARTA.flatMap(g => g.items.map(([nom, precio, desc, x = {}]) => ({ cat: g.cat, sub: g.sub, nom, precio, desc, foto: x.foto || "", tags: x.tags || [], destacado: !!x.destacado })));
+const TAG_TXT = { firma: "Firma de la casa", picante: "Picante", veggie: "Veggie" };
+const tagsHtml = t => t.map(x => `<span class="tag ${x}">${TAG_TXT[x] || x}</span>`).join("");
+
+// Ficha
 const ficha = $("#ficha");
-const tagsHtml = t => t.map(x => `<span class="tag ${x}">${x === "top" ? "Más pedido" : x}</span>`).join("");
 function abrir(p) {
-  $("#fImg").src = p.foto ? "img/" + p.foto : "img/barra.jpg";
-  $("#fImg").alt = p.nom;
+  $("#fImg").src = "img/" + p.foto; $("#fImg").alt = p.nom;
   $("#fNom").textContent = p.nom;
   $("#fDesc").textContent = p.desc;
   $("#fPrecio").textContent = peso(p.precio);
-  $("#fTags").innerHTML = tagsHtml([p.cat, ...p.tags]);
+  $("#fTags").innerHTML = tagsHtml([p.sub, ...p.tags]);
   ficha.showModal();
 }
 ficha.addEventListener("click", e => { if (e.target === ficha) ficha.close(); });
 
 // Destacados
-CARTA.filter(p => p.destacado).forEach(p => {
+ITEMS.filter(p => p.destacado).forEach(p => {
   const b = document.createElement("button");
   b.className = "pick"; b.type = "button";
-  b.innerHTML = `<img src="img/${p.foto}" alt="${p.nom}" loading="lazy"><div class="cap"><div><h3>${p.nom}</h3><small>${p.cat}</small></div><span class="price">${peso(p.precio)}</span></div>`;
+  b.innerHTML = `<img src="img/${p.foto}" alt="${p.nom}" loading="lazy"><div class="cap"><div><h3>${p.nom}</h3><small>${p.cat} · ${p.sub}</small></div><span class="price">${peso(p.precio)}</span></div>`;
   b.onclick = () => abrir(p);
   $("#rail").append(b);
 });
 
-// Carta con pestañas y buscador
-const cats = ["Todo", ...new Set(CARTA.map(p => p.cat))];
-let cat = "Todo";
+// Carta
+const cats = [...new Set(CARTA.map(g => g.cat))];
+let cat = cats[0];
 cats.forEach(c => {
   const t = document.createElement("button");
   t.className = "tab"; t.type = "button"; t.setAttribute("role", "tab"); t.textContent = c;
   t.setAttribute("aria-selected", c === cat);
-  t.onclick = () => { cat = c; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t)); pintar(); };
+  t.onclick = () => { cat = c; $("#q").value = ""; marcar(); pintar(); };
   $("#tabs").append(t);
 });
+const marcar = () => document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x.textContent === cat && !$("#q").value.trim()));
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function itemHtml(p) {
+  const tag = p.foto ? "button" : "div";
+  return `<${tag} class="item${p.foto ? " has-photo" : ""}"${p.foto ? ' type="button"' : ""} data-i="${ITEMS.indexOf(p)}">
+    ${p.foto ? `<div class="thumb"><img src="img/${p.foto}" alt="" loading="lazy"></div>` : ""}
+    <div class="body"><div class="row"><h4>${p.nom}</h4><span class="price${p.precio == null ? " ask" : ""}">${peso(p.precio)}</span></div>
+    <p>${p.desc}</p>${p.tags.length ? `<div class="tags">${tagsHtml(p.tags)}</div>` : ""}</div></${tag}>`;
+}
 function pintar() {
   const q = norm($("#q").value.trim());
-  const lista = CARTA.filter(p => (cat === "Todo" || p.cat === cat) && (!q || norm(p.nom + " " + p.desc + " " + p.tags.join(" ")).includes(q)));
-  const m = $("#menu"); m.innerHTML = "";
-  if (!lista.length) { m.innerHTML = `<p class="empty">No encontramos nada con "${$("#q").value}". Prueba con otra palabra.</p>`; return; }
-  lista.forEach(p => {
-    const b = document.createElement("button");
-    b.className = "item"; b.type = "button";
-    b.innerHTML = `<div class="thumb">${p.foto ? `<img src="img/${p.foto}" alt="" loading="lazy">` : p.nom[0]}</div>
-      <div class="body"><div class="row"><h3>${p.nom}</h3><span class="price">${peso(p.precio)}</span></div><p>${p.desc}</p><div class="tags">${tagsHtml(p.tags)}</div></div>`;
-    b.onclick = () => abrir(p);
-    m.append(b);
-  });
+  const m = $("#menu");
+  const grupos = CARTA.filter(g => q || g.cat === cat).map(g => {
+    const items = ITEMS.filter(p => p.cat === g.cat && p.sub === g.sub && (!q || norm([p.nom, p.desc, p.sub, ...p.tags.map(t => TAG_TXT[t])].join(" ")).includes(q)));
+    if (!items.length) return "";
+    return `<div class="group"><div class="group-head"><h3>${q ? g.cat + " · " : ""}${g.sub}</h3>${g.nota ? `<p>${g.nota}</p>` : ""}</div><div class="menu">${items.map(itemHtml).join("")}</div></div>`;
+  }).join("");
+  m.innerHTML = grupos || `<p class="empty">No encontramos nada con esa palabra. Prueba con otra, por ejemplo "camarón" o "palta".</p>`;
 }
-$("#q").addEventListener("input", pintar);
+$("#menu").addEventListener("click", e => { const b = e.target.closest("button.item"); if (b) abrir(ITEMS[b.dataset.i]); });
+$("#q").addEventListener("input", () => { marcar(); pintar(); });
 pintar();
 
 // Demo del juego Choque de Cajas
-const premios = ["Schop gratis", "Sigue participando", "Shot de la casa", "Papas cheddar", "Sigue participando", "2x1 en tragos", "Sigue participando", "Tabla para la mesa"];
+const premios = ["Gyosas gratis", "Sigue participando", "Bocados crispy", "Papas fritas", "Sigue participando", "Roll furay", "Sigue participando", "10% en tu cuenta"];
 premios.sort(() => Math.random() - .5);
 premios.forEach((pr, i) => {
   const b = document.createElement("button");
@@ -473,7 +640,7 @@ premios.forEach((pr, i) => {
   b.onclick = () => {
     if (b.classList.contains("open")) return;
     b.classList.add("open"); b.querySelector("span").textContent = pr;
-    $("#gameNote").textContent = pr === "Sigue participando" ? "Uy, esta vez no. Prueba otra caja." : "¡Ganaste: " + pr + "! En el local se juega de verdad.";
+    $("#gameNote").textContent = pr === "Sigue participando" ? "Esta vez no. Prueba otra caja." : "Ganaste: " + pr + ". En el local se juega con premios de verdad.";
   };
   $("#boxes").append(b);
 });
