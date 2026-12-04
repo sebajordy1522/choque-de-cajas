@@ -185,6 +185,13 @@ function renderMirar() {
         if (soyYo && penAvisada !== a.n) { penAvisada = a.n; if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); }
     } else if (E.juego === 'ruleta') {
         const r = E.ruleta;
+        // Si el anfitrión lo permite, el primero que toque STOP para la ruleta.
+        if (r.girando && r.giro && r.giro.fase === 'libre' && r.paranJugadores) {
+            $('mirar-extra').innerHTML = `<div class="centro" style="margin-top:10px"><button class="btn-parar" id="btn-stop-ruleta" onclick="pararRuleta()">STOP</button><div class="sub">¡El primero que toque la para!</div></div>`;
+            if (stopAvisado !== r.giro.n) { stopAvisado = r.giro.n; if (navigator.vibrate) navigator.vibrate([100, 60, 100]); }
+        } else if (r.girando && r.giro && r.giro.fase === 'frenando' && r.giro.quien) {
+            $('mirar-extra').innerHTML = `<div class="tarjeta" style="text-align:center; font-size:20px; font-weight:bold">🛑 ${E.yo && r.giro.quien === E.yo.nombre ? '¡TÚ la paraste!' : 'La paró ' + esc(r.giro.quien)}</div>`;
+        }
         sub = r.girando ? '🎡 Girando…' : r.resultado ? `Salió: <b>${esc(r.modo === 'juegos' ? r.nombresJuegos[r.resultado] : r.resultado)}</b>` : '🎡 Ruleta lista para girar';
         if (r.modo === 'rifa') sub = r.girando ? '🎟️ Sorteando…' : r.resultado ? `🎟️ Número ganador: <b style="font-size:40px">${esc(r.resultado)}</b>` : `🎟️ ${esc(r.rifa.titulo)}: números ${r.rifa.desde} al ${r.rifa.hasta}`;
     } else if (E.juego === 'choque') {
@@ -197,7 +204,12 @@ function renderMirar() {
 
 // ---------- Trivia y Verdadero/Falso ----------
 const FORMAS = { trivia: ['▲', '◆', '●', '■'], vf: ['✔', '✖'] };
-let relojT = null, finT = 0, penAvisada = 0;
+let relojT = null, finT = 0, penAvisada = 0, stopAvisado = 0;
+function pararRuleta() {
+    const b = $('btn-stop-ruleta'); if (b) b.disabled = true;
+    if (navigator.vibrate) navigator.vibrate(80);
+    accion('ruleta', 'parar', {}, (r) => { if (r.error) { const s = $('mirar-sub'); if (s) s.textContent = r.error; } });
+}
 function renderQuiz(k) {
     const t = E[k], F = FORMAS[k], pre = k === 'vf' ? 'vf' : 'op';
     const clv = k + ':' + t.estado + ':' + t.indice + ':' + (t.miRespuesta !== null);

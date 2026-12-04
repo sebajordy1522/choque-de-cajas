@@ -287,6 +287,10 @@ main { flex:1; position:relative; z-index:1; min-height:0; }
     #muro-lista { grid-template-columns: 1fr 1fr; }
     .qr-bloque { flex-direction:column; }
 }
+.ruleta-stop { position:absolute; left:50%; bottom:2vh; transform:translate(-50%, 160%); display:flex; align-items:center; gap:2vw; background:rgba(0,0,0,.85); border:.5vh solid #ff3b3b; border-radius:99px; padding:1.2vh 3vw 1.2vh 1.2vh; z-index:25; transition: transform .35s cubic-bezier(.2,1.5,.4,1); font-size:3vh; white-space:nowrap; }
+.ruleta-stop.visible { transform:translate(-50%, 0); }
+.ruleta-stop button { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c92a2a); color:#fff; border:none; border-radius:99px; padding:2vh 3vw; font-size:5vh; font-weight:900; cursor:pointer; box-shadow:0 .8vh 0 #8a1c1c; animation: latido .6s infinite; font-family:inherit; }
+.ruleta-stop button:active { transform: translateY(.6vh); box-shadow:none; }
 </style>
 </head>
 <body>
@@ -762,8 +766,14 @@ function renderSegundero() {
 }
 
 // ---------- RULETA ----------
+// Al GIRAR, la ruleta da vueltas sin parar. Cuando alguien aprieta STOP, el servidor sortea
+// el resultado y la ruleta frena de a poco hasta caer en él.
 const COLORES_RULETA = ['#e03131', '#1971c2', '#e8a400', '#2f9e44', '#9c36b5', '#f76707', '#0c8599', '#c2255c', '#5c940d', '#3b5bdb', '#d6336c', '#087f5b', '#ae3ec9', '#e67700', '#1098ad', '#862e9c'];
-let ruletaClave = '', ruletaRot = 0, ruletaGiroVisto = 0, ruletaSegmentos = [], ruletaAnim = null;
+let ruletaClave = '', ruletaSegmentos = [];
+let ruletaRot = 0, ruletaVel = 0, ruletaFase = 'quieto', ruletaFreno = null, ruletaAnim = null, ruletaUlt = 0, ruletaSector = -1;
+let ruletaGiroVisto = 0, ruletaFrenoVisto = 0, rifaIntervalo = null, rifaTimers = [];
+const VEL_MAX = 760; // grados por segundo girando libre
+
 function segmentosRuleta(r) {
     const items = r.modo === 'premios' ? r.premios.map(p => ({ t: p.t, peso: p.peso })) : r.juegos.map(j => ({ t: r.nombresJuegos[j], peso: 1 }));
     const total = items.reduce((a, x) => a + x.peso, 0);
@@ -775,17 +785,19 @@ function arco(a0, a1, r) {
     const [x0, y0] = p(a0), [x1, y1] = p(a1);
     return `M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
 }
+const bannerStop = '<div class="ruleta-stop" id="ruleta-stop"></div>';
+
 function renderRuleta() {
-    const r = E.ruleta, v = $('v-ruleta');
+    const r = E.ruleta, v = $('v-ruleta'), g = r.giro;
     const clave = r.modo + JSON.stringify(r.modo === 'premios' ? r.premios : r.modo === 'juegos' ? r.juegos : [r.rifa.desde, r.rifa.hasta, r.rifa.titulo]);
-    const nuevoGiro = r.giro && r.giro.n !== ruletaGiroVisto;
     if (ruletaClave !== clave) {
         ruletaClave = clave;
+        detenerRuleta();
         if (r.modo === 'rifa') {
             const d = r.rifa.digitos;
             v.innerHTML = `<div class="rifa"><div class="rifa-banner">🎟️ ${esc(r.rifa.titulo)} <span>${String(r.rifa.desde).padStart(d, '0')} – ${String(r.rifa.hasta).padStart(d, '0')}</span></div>
                 <div class="rifa-numero" id="rifa-numero">${Array.from({ length: d }, () => '<div class="digito">–</div>').join('')}</div>
-                <div class="rifa-sub" id="rifa-sub"></div><div class="chips" id="rifa-sacados"></div></div>`;
+                <div class="rifa-sub" id="rifa-sub"></div><div class="chips" id="rifa-sacados"></div></div>${bannerStop}`;
         } else {
             ruletaSegmentos = segmentosRuleta(r);
             const s = ruletaSegmentos;
@@ -794,72 +806,144 @@ function renderRuleta() {
                 ${s.map(x => `<path d="${arco(x.a0, Math.max(x.a1, x.a0 + 0.01), 100)}" fill="${x.color}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`).join('')}
                 ${s.map(x => { const m = (x.a0 + x.a1) / 2; return `<text transform="rotate(${m}) translate(0 -58) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-size="${Math.max(5, Math.min(8, (x.a1 - x.a0) / 4))}" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width=".6" paint-order="stroke">${esc(x.t.length > 16 ? x.t.slice(0, 15) + '…' : x.t)}</text>`; }).join('')}
                 <circle r="16" fill="#111" stroke="var(--acento)" stroke-width="4"/><text text-anchor="middle" dominant-baseline="middle" font-size="14">🎉</text>
-                </svg></div><div class="ruleta-lado"><h2>🎡 RULETA</h2><div class="ruleta-modo">${r.modo === 'juegos' ? '¿Qué jugamos ahora?' : 'Gira y gana'}</div><div id="ruleta-historial"></div></div></div>`;
+                </svg></div><div class="ruleta-lado"><h2>🎡 RULETA</h2><div class="ruleta-modo">${r.modo === 'juegos' ? '¿Qué jugamos ahora?' : 'Gira y gana'}</div><div id="ruleta-historial"></div></div></div>${bannerStop}`;
         }
+        ruletaGiroVisto = 0; ruletaFrenoVisto = 0;
     }
     if (r.modo === 'rifa') {
         $('rifa-sub').textContent = `${r.rifa.cantidadSacados} número${r.rifa.cantidadSacados === 1 ? '' : 's'} sorteado${r.rifa.cantidadSacados === 1 ? '' : 's'}`;
-        const sacados = r.girando ? r.rifa.sacados.slice(0, -1) : r.rifa.sacados;
+        const sacados = r.girando ? r.rifa.sacados.slice(0, g && g.fase === 'frenando' ? -1 : undefined) : r.rifa.sacados;
         $('rifa-sacados').innerHTML = sacados.slice().reverse().map(n => `<span class="chip">${n}</span>`).join('');
     } else {
-        $('ruleta-historial').innerHTML = r.historial.filter(h => h.modo === r.modo).slice(0, 5).map(h => `<div class="rk">${esc(h.valor)}</div>`).join('');
+        $('ruleta-historial').innerHTML = r.historial.filter(h => h.modo === r.modo).slice(0, 5).map(h => `<div class="rk">${esc(h.valor)}${h.quien ? ` <small style="opacity:.6">· paró ${esc(h.quien)}</small>` : ''}</div>`).join('');
     }
-    if (nuevoGiro) {
-        ruletaGiroVisto = r.giro.n;
-        const reciente = r.girando && Date.now() - r.giro.t < 1500;
-        if (r.giro.modo === 'rifa') animarRifa(r, reciente);
-        else animarRuleta(r, reciente);
-    } else if (!r.girando && r.resultado && !ruletaAnim) mostrarResultadoRuleta(r, false);
+
+    if (g && g.n !== ruletaGiroVisto) {
+        // Giro nuevo: arranca a dar vueltas sin parar
+        ruletaGiroVisto = g.n;
+        $('ruleta-resultado')?.remove();
+        if (r.girando && g.fase === 'libre') { Sonido.tono(300, 0.3, 'sawtooth', 0.12); arrancarRuleta(r); }
+    }
+    if (g && g.fase === 'frenando' && g.n !== ruletaFrenoVisto) {
+        // Alguien apretó STOP: frena hasta el resultado
+        ruletaFrenoVisto = g.n;
+        const enCurso = r.girando && Date.now() - g.tFreno < r.frenado - 300;
+        if (enCurso) { avisoStop(g.quien); frenarRuleta(r); }
+        else colocarFinal(r);
+    }
+    if (!r.girando && r.resultado && ruletaFase === 'quieto') mostrarResultadoRuleta(r, false);
+    renderBannerStop(r);
 }
-function animarRuleta(r, animar) {
+
+function renderBannerStop(r) {
+    const b = $('ruleta-stop'); if (!b) return;
+    const libre = r.girando && r.giro && r.giro.fase === 'libre';
+    b.classList.toggle('visible', libre);
+    if (libre && b.dataset.n !== String(r.giro.n)) {
+        b.dataset.n = r.giro.n;
+        b.innerHTML = `<button onclick="pararDesdeTV()">🛑 STOP</button><div>${r.paranJugadores ? '📱 ¡El primero que toque <b>STOP</b> en su celular la para!' : '¿Cuándo la paramos? 😏'}</div>`;
+    }
+}
+function pararDesdeTV() { socket.emit('accion', { juego: 'ruleta', tipo: 'parar', datos: {} }); }
+function avisoStop(quien) { Sonido.tono(180, 0.25, 'square', 0.2); avisoGrande(quien ? `🛑 ¡${quien} la paró!` : '🛑 ¡STOP!'); }
+
+function detenerRuleta() {
+    cancelAnimationFrame(ruletaAnim); ruletaAnim = null; ruletaFase = 'quieto'; ruletaVel = 0;
+    clearInterval(rifaIntervalo); rifaTimers.forEach(clearTimeout); rifaTimers = [];
+}
+
+function arrancarRuleta(r) {
+    detenerRuleta();
+    if (r.modo === 'rifa') {
+        const digitos = [...$('rifa-numero').children];
+        digitos.forEach(el => { el.classList.remove('fijo'); el.classList.add('girando'); });
+        rifaIntervalo = setInterval(() => { digitos.forEach(el => { if (el.classList.contains('girando')) el.textContent = Math.floor(Math.random() * 10); }); Sonido.tic(); }, 70);
+        return;
+    }
+    ruletaFase = 'libre'; ruletaUlt = performance.now();
+    ruletaAnim = requestAnimationFrame(cuadroRuleta);
+}
+
+function frenarRuleta(r) {
+    if (r.modo === 'rifa') return frenarRifa(r);
     const s = ruletaSegmentos[r.giro.indice]; if (!s) return;
+    if (ruletaFase !== 'libre') { ruletaVel = VEL_MAX; ruletaUlt = performance.now(); }
+    const dur = r.frenado - 500;
     const punto = s.a0 + (s.a1 - s.a0) * r.giro.desvio;
-    const destino = ruletaRot + 360 * 7 + ((((-punto - ruletaRot) % 360) + 360) % 360);
-    const rueda = $('ruleta-rueda');
-    $('ruleta-resultado')?.remove();
-    if (!animar) { ruletaRot = destino % 360; rueda.style.transition = 'none'; rueda.style.transform = `rotate(${ruletaRot}deg)`; return; }
-    const dur = r.duracion - 700;
-    rueda.style.transition = `transform ${dur}ms cubic-bezier(.12,.6,.12,1)`;
-    void rueda.offsetWidth;
-    rueda.style.transform = `rotate(${destino}deg)`;
-    ruletaRot = destino % 360;
-    // Tic-tac cada vez que el puntero cruza un sector
-    let previo = -1;
-    const fin = performance.now() + dur;
-    const loop = () => {
-        const m = getComputedStyle(rueda).transform;
-        if (m && m !== 'none') {
-            const [a, b] = m.slice(7, -1).split(',').map(Number);
-            const ang = ((-Math.atan2(b, a) * 180 / Math.PI) % 360 + 360) % 360;
-            const i = ruletaSegmentos.findIndex(x => ang >= x.a0 && ang < x.a1);
-            if (i !== previo) { if (previo !== -1) { Sonido.tic(); $('ruleta-puntero').classList.remove('golpe'); void $('ruleta-puntero').offsetWidth; $('ruleta-puntero').classList.add('golpe'); } previo = i; }
-        }
-        if (performance.now() < fin) ruletaAnim = requestAnimationFrame(loop);
-        else { ruletaAnim = null; setTimeout(() => mostrarResultadoRuleta(E.ruleta, true), 400); }
-    };
-    cancelAnimationFrame(ruletaAnim); ruletaAnim = requestAnimationFrame(loop);
+    // Distancia que recorre frenando con la velocidad actual (curva ease-out), ajustada para caer en el punto.
+    let dist = Math.max(ruletaVel, 300) * dur / 1000 / 2.5;
+    const fin = ruletaRot + dist;
+    dist += (((-punto - fin) % 360) + 360) % 360;
+    ruletaFreno = { desde: ruletaRot, dist, inicio: performance.now(), dur };
+    ruletaFase = 'frenando';
+    if (!ruletaAnim) ruletaAnim = requestAnimationFrame(cuadroRuleta);
 }
+
+function cuadroRuleta(ahora) {
+    const dt = Math.min(0.05, (ahora - ruletaUlt) / 1000); ruletaUlt = ahora;
+    if (ruletaFase === 'libre') {
+        ruletaVel = Math.min(VEL_MAX, ruletaVel + 1400 * dt); // acelera hasta la velocidad máxima
+        ruletaRot += ruletaVel * dt;
+    } else if (ruletaFase === 'frenando') {
+        const p = Math.min(1, (ahora - ruletaFreno.inicio) / ruletaFreno.dur);
+        const ease = 1 - Math.pow(1 - p, 2.5);
+        ruletaRot = ruletaFreno.desde + ruletaFreno.dist * ease;
+        if (p >= 1) {
+            ruletaFase = 'quieto'; ruletaAnim = null; ruletaRot %= 360;
+            aplicarRot();
+            setTimeout(() => mostrarResultadoRuleta(E.ruleta, true), 450);
+            return;
+        }
+    }
+    aplicarRot();
+    ruletaAnim = requestAnimationFrame(cuadroRuleta);
+}
+
+function aplicarRot() {
+    const rueda = $('ruleta-rueda'); if (!rueda) return;
+    rueda.style.transform = `rotate(${ruletaRot}deg)`;
+    // Tic-tac cada vez que el puntero cruza un sector
+    const ang = ((-ruletaRot % 360) + 360) % 360;
+    const i = ruletaSegmentos.findIndex(x => ang >= x.a0 && ang < x.a1);
+    if (i !== ruletaSector) {
+        if (ruletaSector !== -1) { Sonido.tic(); const pt = $('ruleta-puntero'); pt.classList.remove('golpe'); void pt.offsetWidth; pt.classList.add('golpe'); }
+        ruletaSector = i;
+    }
+}
+
+function colocarFinal(r) {
+    detenerRuleta();
+    if (r.modo === 'rifa') {
+        const final = String(r.giro.valor).padStart(r.rifa.digitos, '0');
+        [...$('rifa-numero').children].forEach((el, i) => { el.classList.remove('girando'); el.textContent = final[i]; });
+        return;
+    }
+    const s = ruletaSegmentos[r.giro.indice]; if (!s) return;
+    ruletaRot = ((-(s.a0 + (s.a1 - s.a0) * r.giro.desvio) % 360) + 360) % 360;
+    aplicarRot();
+}
+
 function mostrarResultadoRuleta(r, festejar) {
-    if (!r.resultado || r.modo === 'rifa' || $('ruleta-resultado')) return;
+    if (!r.resultado || r.modo === 'rifa' || r.girando || $('ruleta-resultado')) return;
     const nombre = r.giro.modo === 'juegos' ? r.nombresJuegos[r.resultado] : r.resultado;
     const div = document.createElement('div');
     div.id = 'ruleta-resultado'; div.className = 'resultado-grande';
-    div.innerHTML = `<div class="chico">${r.giro.modo === 'juegos' ? '¡Ahora jugamos!' : '¡Te tocó!'}</div><div class="grande">${esc(nombre)}</div>`;
+    div.innerHTML = `<div class="chico">${r.giro.modo === 'juegos' ? '¡Ahora jugamos!' : '¡Te tocó!'}</div><div class="grande">${esc(nombre)}</div>${r.giro.quien ? `<div class="chico">🛑 La paró ${esc(r.giro.quien)}</div>` : ''}`;
     $('v-ruleta').appendChild(div);
     if (festejar) { Sonido.ganar(); lanzarConfeti(2500); }
 }
-function animarRifa(r, animar) {
+
+function frenarRifa(r) {
     const d = r.rifa.digitos, final = String(r.giro.valor).padStart(d, '0');
     const digitos = [...$('rifa-numero').children];
-    if (!animar) { digitos.forEach((el, i) => el.textContent = final[i]); return; }
-    digitos.forEach(el => el.classList.add('girando'));
-    const intervalo = setInterval(() => { digitos.forEach(el => { if (el.classList.contains('girando')) el.textContent = Math.floor(Math.random() * 10); }); Sonido.tic(); }, 70);
-    // Los dígitos se detienen de izquierda a derecha
-    digitos.forEach((el, i) => setTimeout(() => {
+    if (!rifaIntervalo) arrancarRuleta(r);
+    // Los dígitos se detienen de izquierda a derecha, cada vez más lento
+    const paso = Math.max(500, (r.frenado - 1200) / d);
+    digitos.forEach((el, i) => rifaTimers.push(setTimeout(() => {
         el.classList.remove('girando'); el.textContent = final[i]; el.classList.add('fijo');
         Sonido.tono(500 + i * 150, 0.15, 'square', 0.15);
-        if (i === d - 1) { clearInterval(intervalo); setTimeout(() => { Sonido.ganar(); lanzarConfeti(2500); avisoGrande('🎟️ ' + final); }, 300); }
-    }, 2200 + i * 900));
+        if (i === d - 1) { clearInterval(rifaIntervalo); rifaIntervalo = null; setTimeout(() => { Sonido.ganar(); lanzarConfeti(2500); avisoGrande('🎟️ ' + final); }, 300); }
+    }, 600 + i * paso)));
 }
 
 // ---------- PENITENCIA ----------

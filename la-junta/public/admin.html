@@ -78,6 +78,8 @@ details summary { font-weight:bold; color:var(--acento); cursor:pointer; padding
 .barra-juego { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
 .barra-juego b { font-size:16px; }
 .fila-premio { display:flex; gap:6px; margin-bottom:6px; } .fila-premio .pr-t { flex:1; } .fila-premio .pr-p { width:64px; }
+.btn.stop { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c92a2a); color:#fff; font-size:30px; animation: latidoBtn .6s infinite alternate; }
+@keyframes latidoBtn { to { transform: scale(1.04); } }
 </style>
 </head>
 <body>
@@ -263,6 +265,7 @@ details summary { font-weight:bold; color:var(--acento); cursor:pointer; padding
         <div class="estado" id="ru-estado"></div>
         <button class="btn dorado disparo" id="ru-girar" onclick="girarRuleta()">🎡 ¡GIRAR!</button>
         <div id="ru-acciones"></div>
+        <div class="toggle" style="margin-top:12px">📱 Los jugadores pueden parar la ruleta desde su celular (el primero que toque STOP) <input type="checkbox" id="ru-paran" onchange="accion('ruleta','config',{paranJugadores:this.checked})"></div>
     </div>
     <div class="tarjeta" id="ru-cfg-premios">
         <h3>🎁 Premios (el tamaño en la ruleta = probabilidad)</h3>
@@ -566,15 +569,22 @@ function renderRuleta() {
     if (!llenado.ruleta) llenarRuleta();
     const modoVista = elegido('ru-modo') || r.modo;
     ['premios', 'juegos', 'rifa'].forEach(m => $('ru-cfg-' + m).classList.toggle('oculto', m !== modoVista));
-    $('ru-girar').disabled = r.girando;
-    $('ru-girar').textContent = r.girando ? '🎡 Girando…' : r.modo === 'rifa' ? '🎟️ ¡SORTEAR NÚMERO!' : '🎡 ¡GIRAR!';
+    // Un solo botón grande: GIRAR → STOP (mientras gira libre) → frenando…
+    const libre = r.girando && r.giro && r.giro.fase === 'libre';
+    const btn = $('ru-girar');
+    btn.disabled = r.girando && !libre;
+    btn.classList.toggle('stop', libre);
+    btn.textContent = libre ? '🛑 ¡STOP!' : r.girando ? '⏳ Frenando…' : r.modo === 'rifa' ? '🎟️ ¡SORTEAR NÚMERO!' : '🎡 ¡GIRAR!';
+    $('ru-paran').checked = r.paranJugadores;
     let est = '', acc = '';
     if (r.resultado && !r.girando) {
         const nombre = r.giro.modo === 'juegos' ? r.nombresJuegos[r.resultado] : r.resultado;
         est = `Salió: <b style="color:var(--acento)">${esc(nombre)}</b>`;
         if (r.giro.modo === 'juegos') acc = `<button class="btn azul" style="margin-top:8px" onclick="irAJuego('${r.resultado}')">▶️ Ir a ${esc(nombre)}</button>`;
         if (/penitencia/i.test(nombre) && r.giro.modo === 'premios') acc = `<button class="btn" style="background:linear-gradient(135deg,#862e9c,#c2255c); margin-top:8px" onclick="penitenciaPara('')">😈 Sacar la penitencia</button>`;
-    } else if (r.girando) est = '🎡 Girando…';
+        if (r.giro.quien) est += `<br><small>🛑 La paró ${esc(r.giro.quien)}</small>`;
+    } else if (libre) est = r.paranJugadores ? '🎡 Girando… <b>¡el primero que toque STOP en su celular la para!</b>' : '🎡 Girando… toca <b>STOP</b> cuando quieras';
+    else if (r.girando) est = r.giro.quien ? `🛑 La paró <b>${esc(r.giro.quien)}</b>…` : '🛑 Frenando…';
     else est = `Modo: <b>${{ premios: '🎁 Premios', juegos: '🎮 Juego al azar', rifa: '🎟️ Rifa' }[r.modo]}</b>`;
     $('ru-estado').innerHTML = est;
     $('ru-acciones').innerHTML = acc;
@@ -608,8 +618,10 @@ function guardarRuleta() {
     avisar('Guardado ✔');
 }
 function girarRuleta() {
-    if (E.juego !== 'ruleta') accion('sala', 'cambiarJuego', { juego: 'ruleta' });
     if (navigator.vibrate) navigator.vibrate(60);
+    const r = E.ruleta;
+    if (r.girando) return accion('ruleta', 'parar');
+    if (E.juego !== 'ruleta') accion('sala', 'cambiarJuego', { juego: 'ruleta' });
     accion('ruleta', 'girar');
 }
 function irAJuego(j) { accion('sala', 'cambiarJuego', { juego: j }); mostrarPanel(j); }
