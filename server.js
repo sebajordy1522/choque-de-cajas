@@ -1,4 +1,5 @@
-// Plataforma de juegos para bares: Choque de Cajas, Trivia, Memorice y Muro.
+// LA JUNTA: juegos para juntarse (en casa, con amigos o en un local).
+// Juegos: Trivia, Ruleta y Penitencia.
 // El servidor guarda el estado de cada sala (sobrevive a recargas de la TV o del celular)
 // y decide los resultados, así nadie puede hacer trampa desde el navegador.
 const express = require('express');
@@ -11,11 +12,11 @@ const { Server } = require('socket.io');
 const QRCode = require('qrcode');
 
 const juegos = {
-    choque: require('./juegos/choque'),
     trivia: require('./juegos/trivia'),
-    memorice: require('./juegos/memorice'),
-    muro: require('./juegos/muro'),
+    ruleta: require('./juegos/ruleta'),
+    penitencia: require('./juegos/penitencia'),
 };
+const STATS_BASE = { jugadores: 0, partidasTrivia: 0, girosRuleta: 0, penitencias: 0 };
 const JUEGOS_VALIDOS = ['inicio', ...Object.keys(juegos)];
 const FUENTES = ["'Arial', sans-serif", "'Courier New', monospace", "'Impact', sans-serif", "'Times New Roman', serif", "'Trebuchet MS', sans-serif"];
 
@@ -24,7 +25,6 @@ const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 3e6 });
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/', (req, res) => res.redirect('/pantalla.html'));
 
 // Código QR (SVG) para cualquier texto corto, p. ej. el link de la sala.
 app.get('/qr.svg', async (req, res) => {
@@ -65,6 +65,10 @@ function cargarSalas() {
                 s[nombre] = Object.assign(mod.crear(), s[nombre] || {});
                 if (mod.alCargar) mod.alCargar(s[nombre]);
             }
+            s.stats = Object.assign({}, STATS_BASE, s.stats);
+            if (!JUEGOS_VALIDOS.includes(s.juego)) s.juego = 'inicio';
+            if (s.autoReglas === undefined) s.autoReglas = true;
+            s.reglas = false;
             salas.set(s.id, s);
         }
         console.log(`Salas cargadas: ${salas.size}`);
@@ -99,10 +103,10 @@ function nuevaSala() {
         adminTokens: [],
         creada: Date.now(),
         juego: 'inicio',
-        marca: { titulo: 'NOCHE DE JUEGOS', logo: '', colorFondo: '#0a0a0c', colorAcento: '#f5b301', colorCajas: '#8B4513', fuente: FUENTES[0] },
-        cinta: true,
+        marca: { titulo: 'LA JUNTA', logo: '', colorFondo: '#0a0a0c', colorAcento: '#f5b301', fuente: FUENTES[0] },
+        reglas: false, autoReglas: true,
         jugadores: {},
-        stats: { jugadores: 0, mensajes: 0, partidasChoque: 0, premiosChoque: 0, partidasTrivia: 0, partidasMemorice: 0 },
+        stats: { ...STATS_BASE },
     };
     for (const [nombre, mod] of Object.entries(juegos)) s[nombre] = mod.crear();
     salas.set(s.id, s);
@@ -118,6 +122,7 @@ async function emitir(s) {
     const conectados = sockets.filter(x => x.data.rol === 'jugador').length;
     const adminConectado = sockets.some(x => x.data.rol === 'admin');
     rt(s.id).conectados = conectados;
+    rt(s.id).tokensConectados = [...new Set(sockets.filter(x => x.data.rol === 'jugador').map(x => x.data.token))];
     for (const so of sockets) {
         const rol = so.data.rol;
         const vista = {
@@ -125,11 +130,10 @@ async function emitir(s) {
             rol,
             juego: s.juego,
             marca: s.marca,
-            cinta: s.cinta,
+            reglas: s.reglas, autoReglas: s.autoReglas,
             conectados,
             adminConectado,
             ahora: Date.now(),
-            muroCinta: juegos.muro.cinta(s.muro),
             ultimosJugadores: Object.values(s.jugadores).sort((a, b) => b.desde - a.desde).slice(0, 12).map(j => j.nombre),
         };
         if (rol === 'admin') { vista.stats = s.stats; vista.adminCode = s.adminCode; }
@@ -164,6 +168,7 @@ const texto = (t, max) => String(t == null ? '' : t).replace(/[\u0000-\u001f]/g,
 function accionSala(s, tipo, d, ctx) {
     if (tipo === 'cambiarJuego' && JUEGOS_VALIDOS.includes(d.juego)) {
         s.juego = d.juego;
+        s.reglas = s.autoReglas && d.juego !== 'inicio';
         const mod = juegos[d.juego];
         if (mod && mod.alActivar) mod.alActivar(s[d.juego], ctx);
     } else if (tipo === 'marca') {
@@ -171,12 +176,13 @@ function accionSala(s, tipo, d, ctx) {
         if (d.titulo !== undefined) m.titulo = texto(d.titulo, 40);
         if (esColor(d.colorFondo)) m.colorFondo = d.colorFondo;
         if (esColor(d.colorAcento)) m.colorAcento = d.colorAcento;
-        if (esColor(d.colorCajas)) m.colorCajas = d.colorCajas;
         if (FUENTES.includes(d.fuente)) m.fuente = d.fuente;
         if (d.logo === '') m.logo = '';
         else if (typeof d.logo === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(d.logo) && d.logo.length < 1.5e6) m.logo = d.logo;
-    } else if (tipo === 'cinta') {
-        s.cinta = !!d.activa;
+    } else if (tipo === 'reglas') {
+        s.reglas = !!d.mostrar;
+    } else if (tipo === 'autoReglas') {
+        s.autoReglas = !!d.activo;
     } else if (tipo === 'nuevoCodigo') {
         // Cambia el código del animador y desconecta a los demás controles.
         s.adminCode = String(crypto.randomInt(100000, 1000000));
@@ -250,6 +256,8 @@ io.on('connection', (socket) => {
             const permitidas = mod.permisos[rol] || [];
             if (rol !== 'admin' && !permitidas.includes(tipo)) return responder(cb, { error: 'No permitido' });
             res = mod.accion(s[juego], tipo, datos, ctx);
+            // Cuando el juego arranca, se cierran las reglas de la TV.
+            if (rol !== 'jugador' && !['config', 'reiniciarRifa'].includes(tipo)) s.reglas = false;
         } else return responder(cb, { error: 'Juego desconocido' });
         responder(cb, res || { ok: true });
         emitir(s);
@@ -258,6 +266,6 @@ io.on('connection', (socket) => {
     socket.on('disconnect', () => { const s = salaDe(); if (s) emitir(s); });
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 cargarSalas();
-server.listen(PORT, () => console.log('Juegos corriendo en http://localhost:' + PORT));
+server.listen(PORT, () => console.log('La Junta corriendo en http://localhost:' + PORT));

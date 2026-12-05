@@ -1,40 +1,33 @@
-# Juegos para bares 🍻
+# La Junta 🎉
 
-Plataforma de juegos para la pantalla de un bar o restobar. La TV muestra el juego, el animador lo controla desde su celular y los clientes participan escaneando un QR.
+Juegos rápidos para juntarse **en casa, con amigos o en un local**. Una pantalla (TV, notebook o tablet) muestra el juego y cada persona juega desde su celular escaneando un QR, sin instalar nada.
 
-| Juego | Cómo se juega |
+## Juegos
+
+| Juego | Qué es |
 |---|---|
-| 💥 **Choque de Cajas** | 5 niveles con premios. En cada nivel se dispara a una de dos cajas: una puede tener bomba. Puedes plantarte y llevarte el premio del nivel alcanzado. |
-| ❓ **Trivia** | Las preguntas salen en la TV y los clientes responden desde su celular. Más rápido = más puntos. Incluye categorías (tragos, cultura general, música, deportes, cine, geografía) y preguntas propias del local. |
-| 🧠 **Memorice** | Encontrar los pares, 1 o 2 jugadores. Se juega tocando la TV o desde el control del animador. |
-| 💬 **Muro** | Los clientes mandan mensajes que aparecen en la TV, con filtro de groserías y moderación opcional. Los mensajes también pueden pasar en una cinta durante los otros juegos. |
+| ❓ **Trivia** | 4 opciones, cada uno responde desde su celular. Más rápido = más puntos, y las rachas dan bonus 🔥. Incluye categorías y preguntas propias. |
+| 🎡 **Ruleta** | Gira sin parar hasta que alguien toca **STOP** (el anfitrión o, si se activa, el primer jugador). Modos: **premios** editables con probabilidad, **juego al azar** y **rifa** por rango de números (ej. 01–134, sin repetir). |
+| 😈 **Penitencia** | Cartas con retos para alguien al azar. Mazos familiar, amigos, local o propios. |
+
+Extras: **Junti**, la mascota que explica las reglas en la TV; landing page en `/`; se puede instalar como app en el celular.
 
 ## Cómo usarlo
 
 ```bash
 npm install
-npm start
+npm start          # http://localhost:3001
 ```
 
-1. En el computador conectado a la TV, abre `http://localhost:3000` (pantalla de la TV) y presiona **Pantalla completa** y **Activar sonido**.
-2. La TV muestra un QR y dos códigos: **sala** y **código del animador**. Escanéalo con tu celular para abrir el control.
-3. Los clientes escanean el QR que aparece en la TV, escriben su nombre y quedan dentro.
+- `/`: landing page.
+- `/pantalla.html`: pantalla grande (crea la sala y muestra el QR).
+- `/admin.html`: control del anfitrión (código de 6 dígitos que aparece en la pantalla).
+- `/jugar.html?sala=XXXX`: jugadores.
 
-El computador y los celulares tienen que estar en la misma red WiFi. Si el servidor está publicado en internet, funciona desde cualquier red.
+La guía paso a paso para instalarlo y modificarlo está en [GUIA.md](GUIA.md).
 
-## Páginas
+## Estructura
 
-- `/pantalla.html`: la TV.
-- `/admin.html`: control del animador (protegido con el código de 6 dígitos).
-- `/jugar.html?sala=XXXX`: página de los clientes (QR).
-
-## Detalles técnicos
-
-- El servidor (`server.js`) guarda el estado de cada sala en `data/salas.json`. Si se recarga la TV o se reinicia el servidor, la partida y la configuración siguen ahí.
-- Los resultados se deciden en el servidor: en Choque de Cajas la bomba se sortea en el momento del disparo, según la dificultad elegida.
-- Cada juego vive en `juegos/` y exporta `crear`, `accion`, `vista` y `permisos`. Para agregar un juego nuevo, crea su archivo, regístralo en `server.js` y agrega su vista en `pantalla.html`.
-- El banco de preguntas de la Trivia está en `juegos/preguntas.js`.
-
-## Versión nueva: La Junta
-
-En la carpeta [`la-junta/`](la-junta/) está la nueva versión para casa, amigos y locales: 8 juegos, landing page, reglas con mascota y app instalable. Esta versión de la raíz sigue funcionando igual.
+- `server.js`: salas, permisos y envío de estado. Guarda en `data/salas.json`.
+- `juegos/`: `trivia.js` (+ `quiz.js`, el motor de preguntas, y `preguntas.js`, el banco), `ruleta.js` y `penitencia.js`.
+- `public/`: `pantalla.html` (TV), `admin.html` (anfitrión), `jugar.html` (jugadores), `index.html` (landing) y `js/reglas.js` (reglas y la mascota).

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0b12">
-<meta name="description" content="Juegos para juntarse: Trivia, Verdadero o Falso, Ruleta, Penitencias y más. Una pantalla, todos juegan desde su celular. En casa, con amigos o en tu local.">
+<meta name="description" content="Juegos para juntarse: Trivia, Ruleta y Penitencias. Una pantalla, todos juegan desde su celular. En casa, con amigos o en tu local.">
 <title>La Junta · Juegos para juntarse</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
@@ -55,7 +55,7 @@ p.sub { text-align:center; color:var(--suave); margin:0 auto 34px; max-width:640
 .paso h3 { margin:0 0 6px; } .paso p { margin:0; color:var(--suave); line-height:1.5; }
 
 /* Juegos */
-.juegos { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+.juegos { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
 .juego { border-radius:20px; padding:20px; min-height:170px; display:flex; flex-direction:column; gap:6px; position:relative; overflow:hidden; transition: transform .2s; cursor:default; }
 .juego:hover { transform: translateY(-4px) rotate(-1deg); }
 .juego .e { font-size:42px; }
@@ -93,7 +93,7 @@ footer { padding:30px 0 50px; color:var(--suave); text-align:center; font-size:1
 <div class="hero"><div class="contenedor">
     <div>
         <h1>Juegos para <em>juntarse</em>.<br>Una pantalla, todos juegan.</h1>
-        <p class="lead">Trivia, Verdadero o Falso, Ruleta, Penitencias y más. Cada uno juega desde su celular, sin descargar nada. Sirve en casa, en el carrete con amigos o en tu bar.</p>
+        <p class="lead">Trivia, Ruleta y Penitencias. Cada uno juega desde su celular, sin descargar nada. Sirve en casa, en el carrete con amigos o en tu bar.</p>
         <div class="acciones">
             <a class="btn btn-1" href="/pantalla.html">📺 Crear sala</a>
             <a class="btn btn-3" href="#juegos">Ver juegos</a>
@@ -120,7 +120,7 @@ footer { padding:30px 0 50px; color:var(--suave); text-align:center; font-size:1
 </div></section>
 
 <section id="juegos"><div class="contenedor">
-    <h2 class="titulo">8 juegos rápidos</h2>
+    <h2 class="titulo">3 juegos para prender la junta</h2>
     <p class="sub">Partidas de 1 a 5 minutos. Ideal para romper el hielo y mantener a todos enganchados.</p>
     <div class="juegos" id="lista-juegos"></div>
 </div></section>
@@ -129,7 +129,7 @@ footer { padding:30px 0 50px; color:var(--suave); text-align:center; font-size:1
     <h2 class="titulo">Para cada junta</h2>
     <p class="sub">Los mismos juegos, adaptados a cada ocasión.</p>
     <div class="para">
-        <div class="para-card"><div class="e">🏠</div><h3>En familia</h3><ul><li>Mazo de penitencias sin alcohol</li><li>Trivia y V/F para todas las edades</li><li>Ruleta para decidir quién lava 😅</li></ul></div>
+        <div class="para-card"><div class="e">🏠</div><h3>En familia</h3><ul><li>Mazo de penitencias sin alcohol</li><li>Trivia para todas las edades</li><li>Ruleta para decidir quién lava 😅</li></ul></div>
         <div class="para-card"><div class="e">🍻</div><h3>Con amigos</h3><ul><li>Penitencias para el carrete</li><li>Ruleta de quién toma</li><li>Preguntas propias sobre el grupo</li></ul></div>
         <div class="para-card destacada"><div class="e">🎤</div><h3>En tu local</h3><ul><li>Premios reales: tragos, descuentos, 2x1</li><li>Rifas con números (ej. 001 al 250)</li><li>Tu logo y colores en la pantalla</li><li>Estadísticas de participación</li></ul></div>
     </div>
@@ -145,8 +145,8 @@ footer { padding:30px 0 50px; color:var(--suave); text-align:center; font-size:1
 
 <script>
 document.getElementById('junti').innerHTML = svgJunti(260);
-const COLORES = ['#e03131', '#1971c2', '#2f9e44', '#e8a400', '#9c36b5', '#f76707', '#0c8599', '#c2255c'];
-const ORDEN = ['trivia', 'vf', 'memorice', 'choque', 'segundero', 'ruleta', 'penitencia', 'muro'];
+const COLORES = ['#1971c2', '#e8a400', '#9c36b5'];
+const ORDEN = ['trivia', 'ruleta', 'penitencia'];
 document.getElementById('lista-juegos').innerHTML = ORDEN.map((k, i) => {
     const r = REGLAS[k];
     return `<div class="juego" style="background:${COLORES[i]}" onmouseenter="decir('${k}')"><span class="e">${r.emoji}</span><h3>${r.nombre}</h3><p>${r.corta}. ${r.pasos[0]}</p></div>`;

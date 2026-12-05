@@ -40,21 +40,15 @@ Abre la carpeta `la-junta` en VS Code. Estos son los archivos para cada cambio:
 | Quiero cambiar… | Archivo | Qué hacer después |
 |---|---|---|
 | Preguntas de la **Trivia** | `juegos/preguntas.js` | Reiniciar (Ctrl+C y `npm start`) |
-| Afirmaciones de **Verdadero o Falso** | `juegos/vf.js` | Reiniciar |
 | **Penitencias** (mazos familiar, amigos, local) | `juegos/penitencia.js` | Reiniciar |
 | Premios de ejemplo de la **Ruleta** y sus pesos | `juegos/ruleta.js` (al inicio, `PRESETS`) | Reiniciar |
 | Tiempo de frenado de la ruleta / auto-stop | `juegos/ruleta.js` (`FRENADO`, `AUTO_PARAR`) | Reiniciar |
-| Premios y dificultad de **Cajas Explosivas** | `juegos/choque.js` | Reiniciar |
-| Emojis del **Memorice** | `juegos/memorice.js` (`TEMAS`) | Reiniciar |
-| Tiempo que se ven las cartas equivocadas | `juegos/memorice.js` (busca `1400`) | Reiniciar |
-| Groserías bloqueadas del **Muro** | `juegos/muro.js` (`GROSERIAS`) | Reiniciar |
 | **Reglas** que explica Junti | `public/js/reglas.js` | Recargar la página |
 | La **mascota Junti** (dibujo) | `public/js/reglas.js` (`svgJunti`) | Recargar la página |
 | Textos y diseño de la **landing** | `public/index.html` | Recargar la página |
 | Lo que se ve en la **TV** | `public/pantalla.html` | Recargar la página |
 | El **control del anfitrión** | `public/admin.html` | Recargar la página |
 | La página de los **jugadores** | `public/jugar.html` | Recargar la página |
-| Sonidos | `public/*.mp3` (reemplaza el archivo con el mismo nombre) | Recargar la página |
 
 **Regla simple:**
 - Archivos en `juegos/` o `server.js` → reinicia el servidor (`Ctrl + C` y luego `npm start`).
@@ -70,11 +64,6 @@ q('¿Cuál es el trago de la casa?', 'Mojito de maracuyá', 'Piscola', 'Michelad
 ```
 La primera respuesta es la correcta (en el juego se mezclan solas).
 
-**Agregar una afirmación de V/F** (`juegos/vf.js`):
-```js
-v('El local abrió en 2015', true),
-```
-
 **Agregar una penitencia** (`juegos/penitencia.js`), dentro de `cartas: [ ... ]`:
 ```js
 'Canta el himno de tu equipo',
@@ -88,6 +77,6 @@ Ojo con las comas al final de cada línea y con las comillas.
 
 ## 4. El código en GitHub
 
-Todo está en tu repositorio `sebajordy1522/choque-de-cajas`, rama `claude/wonderful-ritchie-tbxg3u`, carpeta `la-junta/`.
+Todo está en tu repositorio `sebajordy1522/choque-de-cajas`, rama `claude/wonderful-ritchie-tbxg3u` (ahora el proyecto está directo en la raíz, sin subcarpetas repetidas).
 - Descargar todo en ZIP: https://github.com/sebajordy1522/choque-de-cajas/archive/refs/heads/claude/wonderful-ritchie-tbxg3u.zip
-- La versión anterior (bares) está en la raíz del mismo repo y no se tocó.
+- Los juegos que se quitaron (V/F, Memorice, Cajas Explosivas, Segundero, Muro) y la versión anterior de bares siguen en el historial de GitHub por si quieres recuperarlos.

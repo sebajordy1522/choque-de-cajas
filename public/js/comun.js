@@ -6,14 +6,13 @@ const fmtTiempo = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + Str
 function leerLocal(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function guardarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 
-const NOMBRES_JUEGO = { inicio: '🏠 Bienvenida', choque: '💥 Choque de Cajas', trivia: '❓ Trivia', memorice: '🧠 Memorice', muro: '💬 Muro' };
+const NOMBRES_JUEGO = { inicio: '🏠 Bienvenida', trivia: '❓ Trivia', ruleta: '🎡 Ruleta', penitencia: '😈 Penitencia' };
 
 function aplicarMarca(m) {
     if (!m) return;
     const r = document.documentElement.style;
     r.setProperty('--fondo', m.colorFondo);
     r.setProperty('--acento', m.colorAcento);
-    r.setProperty('--cajas', m.colorCajas);
     r.setProperty('--fuente', m.fuente);
 }
 

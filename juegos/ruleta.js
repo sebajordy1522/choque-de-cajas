@@ -12,7 +12,7 @@ const PRESETS = {
     casa: [['🎵 Elige la música', 1], ['😈 Penitencia', 2], ['🥂 Brindis general', 1], ['🧽 Te salvas de lavar', 1], ['👉 Elige quién toma', 1], ['🔁 Otra vuelta', 1], ['👑 Eres el rey/reina por 10 min', 1]],
 };
 
-const JUEGOS = { trivia: '❓ Trivia', vf: '✅ Verdadero o Falso', memorice: '🧠 Memorice', choque: '💣 Cajas Explosivas', segundero: '⏱️ Segundero', penitencia: '😈 Penitencia', muro: '💬 Muro' };
+const JUEGOS = { trivia: '❓ Trivia', penitencia: '😈 Penitencia' };
 
 const desdePreset = (p) => PRESETS[p].map(([t, peso]) => ({ t, peso }));
 
@@ -20,7 +20,7 @@ function crear() {
     return {
         modo: 'premios',
         premios: desdePreset('local'),
-        juegos: ['trivia', 'vf', 'memorice', 'choque', 'segundero', 'penitencia'],
+        juegos: ['trivia', 'penitencia'],
         rifa: { desde: 1, hasta: 100, sacados: [], titulo: 'RIFA' },
         giro: null, // { n, modo, fase: 'libre'|'frenando', indice, valor, desvio, quien, t, tFreno }
         girando: false, contador: 0, historial: [],
